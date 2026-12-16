@@ -1,19 +1,352 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HPAM 6910 | Crisis Negotiation Lab</title><style>
-:root{font-family:Inter,system-ui,Arial,sans-serif;color:#173047;background:#eef3f6}*{box-sizing:border-box}body{margin:0}header{background:#073b46;color:white;padding:20px max(20px,calc((100vw - 1100px)/2))}header small{letter-spacing:.15em;color:#8fe3d0;font-weight:700}h1{font-size:clamp(25px,3vw,37px);margin:8px 0}header p{color:#d2e5e9;margin:0}main{max-width:1100px;margin:auto;padding:22px 16px 60px}.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}.card{background:white;border:1px solid #dce6eb;border-radius:16px;padding:22px;box-shadow:0 6px 20px #1730470b;margin-bottom:18px}h2{margin:0 0 12px;font-size:23px}h3{margin:12px 0}p{line-height:1.55}.muted{color:#506777}.eyebrow{color:#08766d;font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:800}.badge{display:inline-block;background:#e4f4ee;color:#075d4d;border-radius:100px;padding:6px 10px;font-size:12px;font-weight:700}.meter{margin:12px 0}.meter label{display:flex;justify-content:space-between;font-size:13px;font-weight:650;margin-bottom:5px}.track{height:9px;background:#e6edf1;border-radius:20px;overflow:hidden}.fill{height:100%;background:#0b9384;transition:width .3s}.danger{background:#db7b4a}.choices{display:grid;gap:10px;margin:20px 0}.choice{width:100%;text-align:left;border:1px solid #cbdce3;background:#fff;border-radius:11px;padding:15px;color:#173047;font:inherit;cursor:pointer}.choice:hover,.choice:focus-visible{border-color:#007e75;background:#effbf8;outline:2px solid #9ee5d9}.choice:disabled{opacity:.65;cursor:default}.choice.selected{border:2px solid #08766d;background:#e7f7f2}.primary,.secondary{border:0;border-radius:9px;padding:12px 18px;font-weight:750;cursor:pointer;font:inherit}.primary{background:#08766d;color:white}.secondary{background:#e6edf1;color:#173047}.primary:disabled{background:#9bb7b4;cursor:not-allowed}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.feedback{border-left:4px solid #0b9384;background:#edf9f5;padding:13px 16px;border-radius:5px;margin:14px 0}.alert{border-left-color:#bd673c;background:#fff5e9}.progress{height:7px;background:#d9e6e8;border-radius:9px;overflow:hidden;margin:15px 0}.progress div{background:#0b9384;height:100%;transition:width .3s}textarea,input{width:100%;font:inherit;border:1px solid #b7cbd3;border-radius:9px;padding:12px;margin:7px 0 12px}textarea{min-height:110px;resize:vertical}button:focus-visible{outline:3px solid #e5b652;outline-offset:2px}.hidden{display:none!important}.timeline{font-size:13px;padding-left:20px;max-height:310px;overflow:auto}.timeline li{margin-bottom:11px}.stat{font-size:26px;font-weight:800;color:#08766d}.fine{font-size:12px;color:#607581}.divider{border-top:1px solid #e1e9ed;margin:18px 0}@media(max-width:720px){.grid{grid-template-columns:1fr}.card{padding:17px}header{padding:22px 17px}}
-</style><header><small>TULANE UNIVERSITY · HPAM 6910</small><h1>Crisis Negotiation Lab</h1><p>BATNA Battle · A leadership simulation in healthcare administration</p></header><main><div id="setup" class="card"><span class="badge">Individual practice · 15–25 minutes</span><h2 style="margin-top:14px">The midnight staffing crisis</h2><p>It's 9:40 p.m. You are the hospital administrator on call. Twelve nurses have called out ahead of tomorrow's shift. The hospital needs <b>8 additional qualified nurses</b> to maintain safe coverage. An agency is offering emergency staffing at a steep premium.</p><p>Your job is to investigate alternatives, negotiate an agreement, and defend your decisions. The best outcome is not necessarily accepting a deal.</p><label for="student"><b>Your name</b> (optional; appears on your downloadable report)</label><input id="student" maxlength="100" placeholder="Enter your name"><div class="row"><button class="primary" id="start">Enter negotiation room →</button><span class="fine">No login, server, or data upload required.</span></div></div>
-<div id="game" class="hidden"><div class="grid"><section><div class="card"><div class="row" style="justify-content:space-between"><span id="phase" class="eyebrow">Round 1</span><span id="clock" class="badge">22:20 until shift</span></div><div class="progress"><div id="progress"></div></div><h2 id="title"></h2><p id="story"></p><div id="options" class="choices"></div><div id="feedback" class="feedback hidden" aria-live="polite"></div><div id="reflectionArea" class="hidden"><label for="reflection"><b>Decision rationale</b> (at least 40 characters)</label><textarea id="reflection" placeholder="What interests, alternatives, and patient safety considerations informed your decision?"></textarea><p id="validation" class="fine" aria-live="polite"></p></div><div class="row"><button id="next" class="primary" disabled>Continue →</button><button id="restart" class="secondary">Restart</button></div></div><div class="card"><h3>Decision journal</h3><ol id="journal" class="timeline"></ol></div></section><aside><div class="card"><span class="eyebrow">Operational dashboard</span><div class="meter"><label>Patient safety <span id="safetyValue"></span></label><div class="track"><div id="safety" class="fill"></div></div></div><div class="meter"><label>Stakeholder trust <span id="trustValue"></span></label><div class="track"><div id="trust" class="fill"></div></div></div><div class="meter"><label>Budget flexibility <span id="budgetValue"></span></label><div class="track"><div id="budget" class="fill"></div></div></div><div class="divider"></div><p class="muted">Emergency staffing budget</p><div class="stat">$<span id="money"></span></div><p class="fine">Illustrative scenario values, not real hospital staffing rates.</p><div class="divider"></div><h3>Negotiation notebook</h3><div id="notebook" class="muted">Gather information to uncover alternatives.</div></div><div class="card"><h3>Learning objectives</h3><ul><li>Distinguish BATNA from reservation point.</li><li>Explore underlying interests.</li><li>Evaluate trade-offs under pressure.</li><li>Justify an ethical negotiation decision.</li></ul></div></aside></div></div><div id="result" class="card hidden" aria-live="polite"></div></main>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>HPAM 6910 | Crisis Negotiation Lab</title>
+  <style>
+    :root{--ink:#173047;--teal:#08766d;--mint:#e7f7f2;--orange:#bd673c;--canvas:#eef3f6;--line:#dce6eb}
+    *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--canvas)}
+    header{background:#073b46;color:#fff;padding:20px max(20px,calc((100vw - 1180px)/2))}header small{letter-spacing:.15em;color:#8fe3d0;font-weight:800}h1{font-size:clamp(27px,3vw,40px);margin:8px 0}header p{margin:0;color:#d2e5e9}
+    main{max-width:1180px;margin:auto;padding:24px 16px 70px}.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.75fr);gap:18px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 6px 20px #1730470b;margin-bottom:18px}
+    h2{font-size:24px;margin:0 0 12px}h3{margin:12px 0}p{line-height:1.55}.muted{color:#5d7380}.eyebrow{color:var(--teal);font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:850}.badge{display:inline-block;background:#e4f4ee;color:#075d4d;border-radius:100px;padding:6px 10px;font-size:12px;font-weight:800}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}.choice{width:100%;text-align:left;border:1px solid #cbdce3;background:#fff;border-radius:11px;padding:15px;color:var(--ink);font:inherit;cursor:pointer}.choice:hover,.choice:focus-visible{border-color:var(--teal);background:#effbf8;outline:2px solid #9ee5d9}.choice.selected{border:2px solid var(--teal);background:var(--mint)}.choices{display:grid;gap:10px;margin:16px 0}
+    button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #e5b652;outline-offset:2px}.primary,.secondary{border:0;border-radius:9px;padding:12px 18px;font-weight:800}.primary{background:var(--teal);color:#fff}.secondary{background:#e6edf1;color:var(--ink)}.primary:disabled{background:#9bb7b4;cursor:not-allowed}
+    input,textarea,select{width:100%;border:1px solid #b7cbd3;border-radius:9px;padding:12px;margin:7px 0 12px;background:#fff}textarea{min-height:90px;resize:vertical}.field{max-width:330px}.hidden{display:none!important}
+    .weeks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.week{border:1px solid var(--line);border-radius:10px;padding:10px;background:#f9fbfc}.week.active{border-color:var(--teal);background:var(--mint)}.week.done{border-color:#90baa4}.week strong{display:block}.week small{color:#607581}
+    .meter{margin:12px 0}.meter label{display:flex;justify-content:space-between;font-size:13px;font-weight:750;margin-bottom:5px}.track{height:9px;background:#e6edf1;border-radius:20px;overflow:hidden}.fill{height:100%;background:#0b9384;transition:width .3s}.divider{border-top:1px solid #e1e9ed;margin:18px 0}.stat{font-size:26px;font-weight:850;color:var(--teal)}
+    .feedback{border-left:4px solid #0b9384;background:#edf9f5;padding:13px 16px;border-radius:5px;margin:14px 0}.chat{height:230px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px;background:#f9fbfc}.message{padding:8px 10px;border-radius:9px;background:#fff;margin:7px 0;border:1px solid #edf1f3}.message strong{display:block;font-size:12px;color:var(--teal)}.chat-row{display:grid;grid-template-columns:1fr auto;gap:8px}.chat-row input{margin:0}.players{display:flex;flex-wrap:wrap;gap:7px}.player{border:1px solid #cbdce3;border-radius:20px;padding:7px 10px;font-size:12px;background:#fff}.player b{color:var(--teal)}
+    .decision-list{padding-left:18px}.decision-list li{margin:8px 0}.fine{font-size:12px;color:#607581}.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:20px;letter-spacing:.12em}.alert{background:#fff5e9;border-left:4px solid var(--orange);padding:12px;border-radius:6px}
+    .tabs{display:flex;gap:8px;margin-bottom:14px}.tab{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 12px;font-weight:750}.tab.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+    @media(max-width:760px){.grid{grid-template-columns:1fr}.weeks{grid-template-columns:1fr}.card{padding:17px}header{padding:22px 17px}}
+  </style>
+</head>
+<body>
+<header>
+  <small>TULANE UNIVERSITY · HPAM 6910</small>
+  <h1>Crisis Negotiation Lab</h1>
+  <p>Three-week healthcare leadership simulation · negotiate, adapt, and decide together</p>
+</header>
+<main>
+  <section id="lobby" class="card">
+    <span class="badge">Shared experience · 3 class sessions</span>
+    <h2 style="margin-top:14px">Enter a team room</h2>
+    <p>Each week's decisions carry into the next. Join a team, choose a stakeholder role, and negotiate with classmates across the three sessions.</p>
+    <div class="grid">
+      <div>
+        <label for="studentName"><b>Your name</b></label>
+        <input id="studentName" maxlength="60" placeholder="Enter your name">
+        <label for="role"><b>Your stakeholder role</b></label>
+        <select id="role">
+          <option>Hospital Administrator</option><option>Chief Nursing Officer</option><option>CFO / Finance</option><option>Community Representative</option><option>Labor / Union Representative</option><option>Agency Executive</option>
+        </select>
+      </div>
+      <div>
+        <label for="teamCode"><b>Team code</b></label>
+        <input id="teamCode" maxlength="8" style="text-transform:uppercase" placeholder="For example: BEAR42">
+        <div class="row">
+          <button class="primary" id="joinTeam">Join team</button>
+          <button class="secondary" id="createTeam">Create team</button>
+        </div>
+        <p class="fine">Create a room for a new team, or share the code with classmates.</p>
+      </div>
+    </div>
+    <div id="lobbyStatus" class="alert hidden"></div>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="card">
+      <div class="row between">
+        <div><span class="eyebrow">Team room</span><br><span id="roomCode" class="code"></span></div>
+        <button class="secondary" id="leaveTeam">Leave room</button>
+      </div>
+      <div id="weeks" class="weeks"></div>
+    </div>
+    <div class="grid">
+      <div>
+        <div class="card">
+          <div class="tabs"><button class="tab active" data-tab="brief">Brief</button><button class="tab" data-tab="decision">Decision</button><button class="tab" data-tab="chat">Team negotiation</button></div>
+          <div id="tab-brief"></div>
+          <div id="tab-decision" class="hidden"></div>
+          <div id="tab-chat" class="hidden">
+            <h2>Team negotiation</h2>
+            <div id="chat" class="chat"></div>
+            <div class="chat-row"><input id="chatInput" maxlength="300" placeholder="Ask, propose, or negotiate…"><button class="primary" id="sendChat">Send</button></div>
+            <p class="fine">Messages are visible to everyone in this team room.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Decision journal</h3>
+          <ol id="decisionJournal" class="decision-list"></ol>
+        </div>
+      </div>
+      <aside>
+        <div class="card">
+          <span class="eyebrow">Team dashboard</span>
+          <div class="meter"><label>Patient safety <span id="safetyValue"></span></label><div class="track"><div id="safety" class="fill"></div></div></div>
+          <div class="meter"><label>Stakeholder trust <span id="trustValue"></span></label><div class="track"><div id="trust" class="fill"></div></div></div>
+          <div class="meter"><label>Budget flexibility <span id="budgetValue"></span></label><div class="track"><div id="budget" class="fill"></div></div></div>
+          <div class="divider"></div>
+          <p class="muted">Emergency staffing budget</p>
+          <div class="stat">$<span id="money"></span></div>
+          <p class="fine" id="carryForward"></p>
+        </div>
+        <div class="card">
+          <h3>Participants</h3>
+          <div id="players" class="players"></div>
+          <p class="fine" id="connectionStatus">Connecting…</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
 <script>
-(()=>{'use strict';const $=id=>document.getElementById(id);const initial=()=>({step:0,safety:76,trust:55,budget:100,money:32000,alternatives:[],log:[],answers:[],selected:null,points:0,deal:null});let s=initial();const clamp=n=>Math.max(0,Math.min(100,n));const fmt=n=>n.toLocaleString('en-US');const steps=[
-{title:'Assess your leverage',story:'Meridian Staffing offers 8 nurses for a total of $30,000. Their representative says the price expires in 20 minutes. You have $32,000 available. What is your first move?',options:[['Accept immediately to guarantee coverage.',0,-4,5,-94,'You secured coverage, but accepted the opening anchor without investigating alternatives.'],['Ask about shift duration, credentials, flexibility, and the agency’s constraints.',5,2,6,0,'Strong preparation. You clarified interests and conditions before discussing price.'],['Threaten to report the agency for price gouging.',0,-5,-12,0,'An unsupported threat undermines trust and does not establish a credible alternative.'],['Counteroffer $12,000 without explaining your rationale.',2,0,-4,0,'An ambitious counteroffer alone does not demonstrate an evidence-based strategy.']]},
-{title:'Investigate your BATNA',story:'You have time for one focused inquiry before the agency calls back. Which alternative should you investigate?',options:[['Call a regional partner that may provide 5 nurses for $16,000, then verify the remaining gap.',5,5,4,-10,'Verified partial coverage is valuable, but you still need three nurses. Your BATNA must cover the whole problem.'],['Assume the hospital can operate safely with fewer nurses.',0,-18,-8,0,'Do not treat unsafe staffing as a legitimate alternative.'],['Ask internal staffing to confirm voluntary incentives and availability for 3 nurses at $7,500.',4,4,5,-6,'Internal coverage may complement a partner agreement, but three nurses alone are insufficient.'],['Postpone all inquiries until the agency lowers its price.',0,-8,-3,0,'Waiting without gathering alternatives weakens your position.']]},
-{title:'Calculate the walk-away threshold',story:'Your team now verifies a complete backup package: 5 qualified nurses from the regional partner for $16,000 and 3 internal volunteers for $7,500. Both options are available for the same shift, with required competencies confirmed. What is the best interpretation?',options:[['My BATNA is a complete 8-nurse staffing plan costing $23,500; I should compare any agency offer against its reliability and total costs.',6,7,4,0,'Correct. The complete backup plan is your BATNA. Its $23,500 cost is an important benchmark, although risk and implementation also matter.'],['My BATNA is the agency’s opening offer of $30,000.',0,-2,0,0,'The opening offer is the current deal on the table, not your alternative to agreement.'],['My reservation point is automatically the entire $32,000 budget.',1,-1,0,0,'Affordability alone does not establish a sound walk-away point when a credible, cheaper alternative exists.'],['My BATNA is the five-nurse partner offer alone.',1,-8,0,0,'Five nurses do not meet the eight-nurse safety requirement.']]},
-{title:'Negotiate with the agency',story:'The agency returns: “We can reduce the total to $26,000 if you sign now. We cannot guarantee all eight nurses have worked in your specialty units.” What do you say?',options:[['“We have a verified full-coverage alternative. Can you guarantee qualifications and offer $23,000 inclusive of all fees?”',6,6,8,0,'Excellent. You use credible leverage, ask for safety-critical guarantees, and negotiate total value.'],['“Fine. We accept $26,000; we will handle credentialing later.”',0,-17,-6,0,'Unverified clinical competencies create avoidable patient-safety risk.'],['“Your offer is insulting. We are done talking.”',1,0,-10,0,'Walking away can be justified, but hostility reduces opportunities to explore mutual interests.'],['“Can you do $24,000?”',3,1,1,0,'A specific counteroffer is useful, but it leaves the credentialing concern unresolved.']]},
-{title:'Make the final decision',story:'The agency responds: “We can guarantee all eight qualified nurses for $24,000, with credentials verified before deployment and no additional fees.” Your complete alternative costs $23,500, but coordination across two staffing sources adds operational complexity. Choose your course.',options:[['Accept $24,000 with written credential, arrival-time, and contingency provisions.',6,7,8,-75,'Defensible decision: a $500 premium may be reasonable for simpler coordination and clear guarantees.'],['Use the verified $23,500 backup plan and confirm both groups in writing.',6,6,5,-73,'Defensible decision: you protected safety while selecting the lower-cost credible alternative.'],['Accept the original $30,000 offer to avoid further discussion.',0,1,-5,-94,'This disregards the improved offer and your established alternative.'],['Cancel external staffing and hope existing staff can cover.',0,-25,-20,0,'This fails the verified eight-nurse coverage requirement.']]}
-];
-function update(){['safety','trust','budget'].forEach(k=>{$(k).style.width=clamp(s[k])+'%';$(k+'Value').textContent=clamp(s[k])+'/100'});$('money').textContent=fmt(s.money);$('progress').style.width=(s.step/steps.length*100)+'%';$('phase').textContent='Decision '+(s.step+1)+' of '+steps.length;$('clock').textContent=['22:20','22:10','22:00','21:50','21:40'][s.step]+' until shift';$('notebook').innerHTML='<p><b>Need:</b> 8 qualified nurses<br><b>Agency opening:</b> $30,000<br><b>Verified BATNA:</b> '+(s.step>=2?'8 nurses for $23,500':'Not yet established')+'<br><b>Available budget:</b> $32,000</p>';$('journal').replaceChildren(...s.log.map(x=>{let li=document.createElement('li');li.textContent=x;return li}))}
-function render(){if(s.step>=steps.length)return finish();s.selected=null;const q=steps[s.step];$('title').textContent=q.title;$('story').textContent=q.story;$('options').replaceChildren();q.options.forEach((o,i)=>{let b=document.createElement('button');b.type='button';b.className='choice';b.textContent=String.fromCharCode(65+i)+'. '+o[0];b.addEventListener('click',()=>select(i));$('options').append(b)});$('feedback').classList.add('hidden');$('reflectionArea').classList.toggle('hidden',s.step!==4);$('reflection').value='';$('validation').textContent='';$('next').disabled=true;$('next').textContent=s.step===4?'Complete simulation →':'Continue →';update()}
-function select(i){if(s.selected!==null)return;s.selected=i;const o=steps[s.step].options[i];s.points+=o[1];s.safety=clamp(s.safety+o[2]);s.trust=clamp(s.trust+o[3]);s.budget=clamp(s.budget+o[4]);if(s.step===4){s.deal=i;s.money-=i===0?24000:i===1?23500:i===2?30000:0}const buttons=[...$('options').children];buttons.forEach((b,j)=>{b.disabled=true;if(j===i)b.classList.add('selected')});$('feedback').textContent=o[5];$('feedback').classList.remove('hidden');$('feedback').classList.toggle('alert',o[1]<3);$('next').disabled=s.step===4;$('validation').textContent=s.step===4?'Explain your decision before completing.':'';update()}
-$('next').addEventListener('click',()=>{if(s.selected===null)return;if(s.step===4&&$('reflection').value.trim().length<40){$('validation').textContent='Please provide at least 40 characters of reasoning.';return}const o=steps[s.step].options[s.selected];s.log.push('Decision '+(s.step+1)+': '+o[0]);s.answers.push({question:steps[s.step].title,choice:o[0],feedback:o[5]});if(s.step===4)s.reflection=$('reflection').value.trim();s.step++;render()});$('reflection').addEventListener('input',()=>{$('next').disabled=$('reflection').value.trim().length<40});$('start').addEventListener('click',()=>{$('setup').classList.add('hidden');$('game').classList.remove('hidden');render()});$('restart').addEventListener('click',()=>{if(!confirm('Restart and clear your current decisions?'))return;s=initial();render()});
-function finish(){update();$('game').classList.add('hidden');$('result').classList.remove('hidden');const name=$('student').value.trim()||'Student';const score=Math.round(s.points/29*100);const outcome=s.deal===0?'Qualified agency agreement':s.deal===1?'Verified backup staffing plan':s.deal===2?'Costly original agency agreement':'Unsafe coverage decision';$('result').innerHTML='<span class="eyebrow">Simulation complete</span><h2>Leadership debrief</h2><p class="badge">'+outcome+'</p><p><b>Negotiation concept score:</b> '+score+'/100 (formative, based on decision choices)</p><p><b>Patient safety:</b> '+s.safety+'/100 · <b>Trust:</b> '+s.trust+'/100 · <b>Remaining budget:</b> $'+fmt(s.money)+'</p><h3>Reflect and transfer</h3><p>What would you do differently if the regional partner could supply only four nurses? How would that change your BATNA and reservation point?</p><p class="muted">Scores are instructional indicators, not validated measures of real-world leadership ability. Faculty should review written reasoning and decision paths.</p><div class="row"><button id="download" class="primary">Download decision report (.txt)</button><button id="again" class="secondary">Try again</button></div>';$('download').addEventListener('click',()=>{let text=['HPAM 6910 — Crisis Negotiation Lab','Student: '+name,'Date: '+new Date().toLocaleString(),'Concept score: '+score+'/100','Outcome: '+outcome,'Safety: '+s.safety+'/100','Trust: '+s.trust+'/100','Remaining budget: $'+fmt(s.money),'',...s.answers.flatMap((a,i)=>['DECISION '+(i+1)+': '+a.question,'Choice: '+a.choice,'Feedback: '+a.feedback,'']),'FINAL RATIONALE',s.reflection||'','TRANSFER QUESTION','What changes if the regional partner can supply only four nurses?'];const blob=new Blob([text.join('\n')],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='HPAM6910_crisis_negotiation_report.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});$('again').addEventListener('click',()=>{s=initial();$('result').classList.add('hidden');$('game').classList.remove('hidden');render()})}
+(() => {
+  'use strict';
+  const DB = 'https://crisis-negotiation-default-rtdb.firebaseio.com';
+  const $ = id => document.getElementById(id);
+  const clamp = n => Math.max(0, Math.min(100, n));
+  const uid = localStorage.labUid || (localStorage.labUid = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
+  let roomCode = localStorage.labRoom || '';
+  let room = null;
+  let selectedChoice = null;
+  let polling = null;
+  let decisionKey = '';
+
+  const weekMeta = [
+    {name:'Week 1', title:'Map the crisis', short:'Assess interests and BATNA'},
+    {name:'Week 2', title:'Negotiate the deal', short:'Build and test a package'},
+    {name:'Week 3', title:'Lead the aftermath', short:'Allocate, explain, adapt'}
+  ];
+
+  const briefs = [
+    {title:'The midnight staffing crisis', text:'Nine nurses are unavailable for tomorrow’s shift. The hospital must deploy at least eight qualified nurses without exceeding $32,000. A staffing agency offers eight nurses for $30,000, while regional partners and internal volunteers may provide alternatives.'},
+    {title:'From leverage to agreement', text:'The agency has improved its package. Your team must now negotiate not just price, but competencies, arrival time, cancellation terms, and a fallback if the agency withdraws.'},
+    {title:'The agreement meets reality', text:'The shift begins. Staffing has changed public and employee confidence. Your team must decide how to communicate the outcome, allocate remaining resources, and prepare for the next staffing cycle.'}
+  ];
+
+  const weekChoices = [
+    [
+      {title:'Accept the agency opening offer', money:30000,safety:-2,trust:-4,budget:-12, carry:'Costly single-source agreement', rationale:'Coverage is immediate, but the team has not tested alternatives or created leverage.'},
+      {title:'Build a complete verified BATNA', money:23500,safety:8,trust:7,budget:7, carry:'Verified partner plus internal coverage', rationale:'The team identified a complete lower-cost alternative and confirmed competencies.'},
+      {title:'Threaten withdrawal and delay', money:32000,safety:-12,trust:-10,budget:-5, carry:'High-pressure, unverified position', rationale:'Delay creates risk and makes the team less credible unless alternatives are proven.'}
+    ],
+    [
+      {title:'Agency package: $24,000 with guarantees', money:24000,safety:8,trust:6,budget:-2, carry:'Qualified agency agreement', rationale:'The package trades a modest premium for credential guarantees and simpler coordination.'},
+      {title:'Two-source BATNA: $23,500', money:23500,safety:6,trust:5,budget:8, carry:'Partner and internal coverage', rationale:'The team uses the lower-cost verified alternative despite coordination complexity.'},
+      {title:'Emergency counteroffer: $20,000', money:20000,safety:-8,trust:-5,budget:12, carry:'Unverified low-cost counteroffer', rationale:'Low price is attractive, but the team has not proven qualifications or availability.'}
+    ],
+    [
+      {title:'Transparent plan and community briefing', money:0,safety:7,trust:12,budget:3, carry:'Transparent recovery plan', rationale:'Clear communication preserves legitimacy and sets conditions for future staffing.'},
+      {title:'Protect executive flexibility; disclose little', money:0,safety:-3,trust:-14,budget:8, carry:'Closed-door recovery plan', rationale:'Flexibility may preserve control, but the lack of transparency risks trust.'},
+      {title:'Co-design recovery steps with staff', money:0,safety:9,trust:10,budget:-2, carry:'Shared governance recovery plan', rationale:'Staff participation strengthens implementation and distributes accountability.'}
+    ]
+  ];
+
+  function fmt(n){return Number(n || 0).toLocaleString('en-US')}
+  function normalizeCode(v){return (v || '').trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8)}
+  function makeCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=chars[Math.floor(Math.random()*chars.length)];return c}
+  function initialState(code){return {code,week:1,status:'active',createdAt:Date.now(),players:{},messages:{},decisions:{},meta:{safety:76,trust:55,budget:100,money:32000,carry:'No agreement reached'},carry:{}}}
+
+  async function api(method,path,body){
+    const res=await fetch(DB+path+'.json',{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
+    if(!res.ok)throw new Error('Firebase returned HTTP '+res.status);
+    return res.json();
+  }
+
+  function roomPath(){return '/rooms/'+roomCode}
+
+  async function createRoom(){
+    const name=$('studentName').value.trim();
+    if(!name){showLobbyStatus('Enter your name first.');return}
+    const code=makeCode();
+    await api('PUT','/rooms/'+code,initialState(code));
+    roomCode=code;localStorage.labRoom=code;
+    await addPlayer(name,$('role').value);
+  }
+
+  async function joinRoom(){
+    const name=$('studentName').value.trim();
+    const code=normalizeCode($('teamCode').value);
+    if(!name){showLobbyStatus('Enter your name first.');return}
+    if(!code){showLobbyStatus('Enter or create a team code.');return}
+    const exists=await api('GET','/rooms/'+code);
+    if(!exists){showLobbyStatus('No team found with that code.');return}
+    roomCode=code;localStorage.labRoom=code;
+    await addPlayer(name,$('role').value);
+  }
+
+  async function addPlayer(name,role){
+    await api('PUT',roomPath()+'/players/'+uid,{name,role,joinedAt:Date.now(),lastSeen:Date.now()});
+    startRoom();
+  }
+
+  async function loadRoom(){
+    try{
+      room=await api('GET',roomPath());
+      if(!room){leaveRoom();return}
+      await api('PATCH',roomPath()+'/players/'+uid,{lastSeen:Date.now()});
+      renderRoom();
+    }catch(e){
+      $('connectionStatus').textContent='Offline: '+e.message;
+    }
+  }
+
+  function startRoom(){
+    $('lobby').classList.add('hidden');$('game').classList.remove('hidden');
+    $('roomCode').textContent=roomCode;
+    loadRoom();clearInterval(polling);polling=setInterval(loadRoom,1800);
+  }
+
+  function leaveRoom(){clearInterval(polling);roomCode='';localStorage.removeItem('labRoom');room=null;$('game').classList.add('hidden');$('lobby').classList.remove('hidden')}
+
+  function showLobbyStatus(text){$('lobbyStatus').textContent=text;$('lobbyStatus').classList.remove('hidden')}
+
+  function renderRoom(){
+    if(!room)return;
+    const meta=room.meta || initialState(roomCode).meta;
+    $('safety').style.width=clamp(meta.safety)+'%';$('safetyValue').textContent=meta.safety+'/100';
+    $('trust').style.width=clamp(meta.trust)+'%';$('trustValue').textContent=meta.trust+'/100';
+    $('budget').style.width=clamp(meta.budget)+'%';$('budgetValue').textContent=meta.budget+'/100';
+    $('money').textContent=fmt(meta.money);
+    $('carryForward').textContent='Carried forward: '+(meta.carry || 'No agreement reached');
+    $('connectionStatus').textContent='Live connection active';
+    renderWeeks();
+    renderBrief();
+    renderDecision();
+    renderPlayers();
+    renderJournal();
+    renderChat();
+  }
+
+  function renderWeeks(){
+    $('weeks').innerHTML=weekMeta.map((w,i)=>{
+      const n=i+1,current=room.week===n,done=n<room.week;
+      return '<div class="week '+(current?'active ':done?'done':'')+'"><strong>'+w.name+(done?' · Complete':'')+'</strong><small>'+w.title+'<br>'+w.short+'</small></div>';
+    }).join('');
+  }
+
+  function renderBrief(){
+    const week=(room.week||1)-1;
+    const b=briefs[week];
+    const carry=room.carry || {};
+    $('tab-brief').innerHTML='<span class="eyebrow">'+weekMeta[week].name+'</span><h2>'+b.title+'</h2><p>'+b.text+'</p>'+
+      '<div class="feedback"><b>Starting point for this week:</b> '+(carry.summary || 'No previous team decision. This is the opening round.')+'</div>'+
+      '<h3>Roles</h3><p class="muted">Use your stakeholder role to challenge assumptions, identify interests, and make a proposal other team members can evaluate.</p>';
+  }
+
+  function renderDecision(){
+    const week=(room.week||1);
+    const decisions=room.decisions || {};
+    const completed=weekChoices[week-1].length>0 && decisions['week'+week] && decisions['week'+week].choice;
+    const nextKey='week'+week+'|'+(completed?'complete':'edit');
+    if(decisionKey===nextKey && $('tab-decision').children.length)return;
+    decisionKey=nextKey;
+    if(completed){
+      const d=decisions['week'+week];
+      $('tab-decision').innerHTML='<span class="eyebrow">'+weekMeta[week-1].name+' decision</span><h2>Team decision recorded</h2><div class="feedback"><b>'+d.choice.title+'</b><p>'+d.choice.rationale+'</p></div><p><b>Primary rationale:</b> '+escapeHtml(d.rationale||'Not provided')+'</p>'+
+        (week<3?'<button class="primary" id="advanceWeek">Advance to '+weekMeta[week].name+' →</button>':'<button class="primary" id="exportReport">Download team report</button>');
+      if($('advanceWeek'))$('advanceWeek').onclick=advanceWeek;
+      if($('exportReport'))$('exportReport').onclick=exportReport;
+      return;
+    }
+    let html='<span class="eyebrow">'+weekMeta[week-1].name+' decision</span><h2>'+weekMeta[week-1].title+'</h2><p>Negotiate in the team room, then submit one team decision and rationale.</p><div class="choices">';
+    weekChoices[week-1].forEach((c,i)=>{
+      html+='<button class="choice" data-choice="'+i+'">'+String.fromCharCode(65+i)+'. '+c.title+'</button>';
+    });
+    html+='</div><label for="teamRationale"><b>Team rationale</b> (at least 40 characters)</label><textarea id="teamRationale" placeholder="Explain the interests, trade-offs, and stakeholder concerns behind this decision."></textarea><button class="primary" id="submitDecision" disabled>Record team decision</button>';
+    $('tab-decision').innerHTML=html;
+    selectedChoice=null;
+    document.querySelectorAll('[data-choice]').forEach(b=>{
+      b.onclick=()=>{
+        document.querySelectorAll('[data-choice]').forEach(x=>x.classList.remove('selected'));
+        b.classList.add('selected');selectedChoice=Number(b.dataset.choice);$('submitDecision').disabled=false;
+      };
+    });
+    $('teamRationale').oninput=()=>{
+      $('submitDecision').disabled=!selectedChoice && selectedChoice!==0 || $('teamRationale').value.trim().length<40;
+    };
+    $('submitDecision').onclick=submitDecision;
+  }
+
+  async function submitDecision(){
+    const rationale=$('teamRationale').value.trim();
+    if(selectedChoice===null||rationale.length<40)return;
+    const week=room.week||1;
+    const choice=weekChoices[week-1][selectedChoice];
+    const meta={...(room.meta||initialState(roomCode).meta)};
+    meta.safety=clamp(meta.safety+(choice.safety||0));
+    meta.trust=clamp(meta.trust+(choice.trust||0));
+    meta.budget=clamp(meta.budget+(choice.budget||0));
+    meta.money=Math.max(0,(meta.money||32000)-(choice.money||0));
+    meta.carry=choice.carry;
+    const player=room.players && room.players[uid] ? room.players[uid] : {name:'Student',role:'Student'};
+    await api('PATCH',roomPath(),{
+      meta,
+      carry:{summary:choice.carry+' · '+rationale.slice(0,180)},
+      ['decisions/week'+week]:{choice,rationale,submittedBy:player.name,submittedAt:Date.now()}
+    });
+  }
+
+  async function advanceWeek(){
+    if(!room||room.week>=3)return;
+    await api('PATCH',roomPath(),{week:room.week+1,status:'active'});
+  }
+
+  function renderPlayers(){
+    const players=room.players||{};
+    $('players').innerHTML=Object.values(players).sort((a,b)=>(b.lastSeen||0)-(a.lastSeen||0)).map(p=>
+      '<span class="player"><b>'+escapeHtml(p.name||'Student')+'</b><br>'+escapeHtml(p.role||'Participant')+'</span>'
+    ).join('');
+  }
+
+  function renderJournal(){
+    const decisions=room.decisions||{};
+    const entries=Object.entries(decisions).sort(([a],[b])=>a.localeCompare(b));
+    $('decisionJournal').innerHTML=entries.length?entries.map(([key,d])=>
+      '<li><b>'+escapeHtml(key.replace('week','Week '))+':</b> '+escapeHtml(d.choice.title)+'<br><span class="fine">'+escapeHtml(d.submittedBy||'Team')+' · '+escapeHtml(d.rationale||'')+'</span></li>'
+    ).join(''):'<li class="muted">No team decisions yet.</li>';
+  }
+
+  function renderChat(){
+    const messages=room.messages||{};
+    const list=Object.values(messages).sort((a,b)=>(a.sentAt||0)-(b.sentAt||0)).slice(-100);
+    $('chat').innerHTML=list.length?list.map(m=>
+      '<div class="message"><strong>'+escapeHtml(m.name||'Student')+' · '+escapeHtml(m.role||'Participant')+'</strong>'+escapeHtml(m.text||'')+'</div>'
+    ).join(''):'<p class="muted">Start the negotiation.</p>';
+    $('chat').scrollTop=$('chat').scrollHeight;
+  }
+
+  async function sendChat(){
+    const input=$('chatInput'),text=input.value.trim();
+    if(!text)return;
+    const player=room.players&&room.players[uid]?room.players[uid]:{name:'Student',role:'Participant'};
+    await api('POST',roomPath()+'/messages',{name:player.name,role:player.role,text,sentAt:Date.now(),uid});
+    input.value='';
+  }
+
+  function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+  function exportReport(){
+    const decisions=room.decisions||{};
+    const lines=['HPAM 6910 — Crisis Negotiation Lab','Team: '+roomCode,'Date: '+new Date().toLocaleString(),'',
+      'TEAM STATE','Patient safety: '+(room.meta?.safety||0)+'/100','Trust: '+(room.meta?.trust||0)+'/100','Budget flexibility: '+(room.meta?.budget||0)+'/100','Remaining budget: $'+fmt(room.meta?.money||0),''];
+    for(let i=1;i<=3;i++){const d=decisions['week'+i];lines.push('WEEK '+i,d?d.choice.title:'No decision',d?d.rationale:'', '')}
+    const blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='HPAM6910_team_'+roomCode+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+
+  document.querySelectorAll('.tab').forEach(tab=>tab.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');
+    ['brief','decision','chat'].forEach(name=>$('tab-'+name).classList.toggle('hidden',name!==tab.dataset.tab));
+  });
+  $('createTeam').onclick=()=>createRoom().catch(e=>showLobbyStatus(e.message));
+  $('joinTeam').onclick=()=>joinRoom().catch(e=>showLobbyStatus(e.message));
+  $('leaveTeam').onclick=leaveRoom;
+  $('sendChat').onclick=sendChat;
+  $('chatInput').onkeydown=e=>{if(e.key==='Enter')sendChat()};
+  if(roomCode){$('teamCode').value=roomCode}
 })();
-</script></html>
+</script>
+</body>
+</html>
