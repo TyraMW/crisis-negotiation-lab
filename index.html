@@ -18,6 +18,8 @@
     .feedback{border-left:4px solid #0b9384;background:#edf9f5;padding:13px 16px;border-radius:5px;margin:14px 0}.chat{height:230px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px;background:#f9fbfc}.message{padding:8px 10px;border-radius:9px;background:#fff;margin:7px 0;border:1px solid #edf1f3}.message strong{display:block;font-size:12px;color:var(--teal)}.chat-row{display:grid;grid-template-columns:1fr auto;gap:8px}.chat-row input{margin:0}.players{display:flex;flex-wrap:wrap;gap:7px}.player{border:1px solid #cbdce3;border-radius:20px;padding:7px 10px;font-size:12px;background:#fff}.player b{color:var(--teal)}
     .decision-list{padding-left:18px}.decision-list li{margin:8px 0}.fine{font-size:12px;color:#607581}.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:20px;letter-spacing:.12em}.alert{background:#fff5e9;border-left:4px solid var(--orange);padding:12px;border-radius:6px}
     .tabs{display:flex;gap:8px;margin-bottom:14px}.tab{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 12px;font-weight:750}.tab.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+    .prework-links{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.prework-link{display:block;text-decoration:none;color:var(--ink);border:1px solid #cbdce3;border-radius:12px;padding:14px;background:#f9fbfc}.prework-link:hover,.prework-link:focus-visible{border-color:var(--teal);background:var(--mint);outline:2px solid #9ee5d9}.prework-link strong{display:block;color:var(--teal);margin-bottom:5px}.prework-layout{display:grid;grid-template-columns:1fr 280px;gap:18px}.prework-unit{border:1px solid var(--line);border-radius:12px;padding:15px;margin:12px 0;background:#f9fbfc}.definition-grid,.role-grid,.action-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.definition,.role-card,.action-card{border:1px solid var(--line);border-radius:11px;padding:13px;background:#f9fbfc}.role-card h3,.action-card h3{margin:0 0 7px}.unit-nav{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.unit-nav button.active{background:var(--teal);color:#fff}.progress-list{padding-left:20px}.progress-list li{margin:9px 0}.fact{border-left:4px solid var(--teal);background:#edf9f5;padding:12px 14px;margin:10px 0;border-radius:5px}.hint{background:#f1f5fa;border-radius:8px;padding:12px;margin:10px 0}.feedback.warning{background:#fff7eb;border-color:var(--orange)}.small-label{font-size:13px;color:#49616d;font-weight:700}
+    @media(max-width:760px){.prework-links,.definition-grid,.role-grid,.action-grid,.prework-layout{grid-template-columns:1fr}}
     @media(max-width:760px){.grid{grid-template-columns:1fr}.weeks{grid-template-columns:1fr}.card{padding:17px}header{padding:22px 17px}}
   </style>
 </head>
@@ -31,7 +33,13 @@
   <section id="lobby" class="card">
     <span class="badge">Shared experience · 3 class sessions</span>
     <h2 style="margin-top:14px">Enter a team room</h2>
-    <p>Each week's decisions carry into the next. Join a team, choose a stakeholder role, and negotiate with classmates across the three sessions.</p>
+    <p>Complete the three short prework units before creating or joining a team. Then your team will investigate the case, build a realistic best alternative plan, and negotiate across three sessions.</p>
+    <div id="preworkStatus" class="feedback" aria-live="polite"></div>
+    <nav class="prework-links" aria-label="Prework units">
+      <a class="prework-link" href="#prework-1" data-unit="1"><strong>01 · The idea</strong>What a best alternative plan means</a>
+      <a class="prework-link" href="#prework-2" data-unit="2"><strong>02 · The boundaries</strong>Offer, goal, alternative, walk-away point</a>
+      <a class="prework-link" href="#prework-3" data-unit="3"><strong>03 · Your worksheet</strong>Prepare and save your own analysis</a>
+    </nav>
     <div class="grid">
       <div>
         <label for="studentName"><b>Your name</b></label>
@@ -52,6 +60,18 @@
       </div>
     </div>
     <div id="lobbyStatus" class="alert hidden"></div>
+  </section>
+
+  <section id="prework" class="hidden">
+    <div class="card">
+      <div class="row between"><div><span class="eyebrow">Before the simulation</span><h2 id="preworkHeading">Prework</h2></div><button class="secondary" id="backToSimulation">Back to simulation lobby</button></div>
+      <div class="unit-nav" aria-label="Prework navigation">
+        <button class="tab" data-unit="1">1 · Best alternative plan</button>
+        <button class="tab" data-unit="2">2 · Four negotiation terms</button>
+        <button class="tab" data-unit="3">3 · Preparation worksheet</button>
+      </div>
+      <div id="preworkUnit"></div>
+    </div>
   </section>
 
   <section id="game" class="hidden">
@@ -87,7 +107,7 @@
           <div class="meter"><label>Stakeholder trust <span id="trustValue"></span></label><div class="track"><div id="trust" class="fill"></div></div></div>
           <div class="meter"><label>Budget flexibility <span id="budgetValue"></span></label><div class="track"><div id="budget" class="fill"></div></div></div>
           <div class="divider"></div>
-          <p class="muted">Emergency staffing budget</p>
+          <p class="muted">Budget figure carried forward</p>
           <div class="stat">$<span id="money"></span></div>
           <p class="fine" id="carryForward"></p>
         </div>
@@ -107,46 +127,153 @@
   const $ = id => document.getElementById(id);
   const clamp = n => Math.max(0, Math.min(100, n));
   const uid = localStorage.labUid || (localStorage.labUid = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
+  const PREWORK_KEY = 'labPrework';
+  const PREWORK_FIELDS = {
+    1:['meaning','realistic'],
+    2:['offer','goal','alternative','walkaway'],
+    3:['paths','facts','resources','gaps','verify','assessment']
+  };
+  let prework = loadPrework();
+  let preworkStorageAvailable = !prework.storageError;
+  let preworkUnit = 1;
   let roomCode = localStorage.labRoom || '';
   let room = null;
-  let selectedChoice = null;
   let polling = null;
   let decisionKey = '';
 
   const weekMeta = [
-    {name:'Week 1', title:'Map the crisis', short:'Assess interests and BATNA'},
-    {name:'Week 2', title:'Negotiate the deal', short:'Build and test a package'},
-    {name:'Week 3', title:'Lead the aftermath', short:'Allocate, explain, adapt'}
+    {name:'Week 1', title:'Investigate and build a plan', short:'Discover facts; assess your alternative'},
+    {name:'Week 2', title:'Negotiate and compare', short:'Test an agreement against your plan'},
+    {name:'Week 3', title:'Lead the aftermath', short:'Adapt, explain, and verify'}
   ];
 
   const briefs = [
-    {title:'The midnight staffing crisis', text:'Nine nurses are unavailable for tomorrow’s shift. The hospital must deploy at least eight qualified nurses without exceeding $32,000. A staffing agency offers eight nurses for $30,000, while regional partners and internal volunteers may provide alternatives.'},
-    {title:'From leverage to agreement', text:'The agency has improved its package. Your team must now negotiate not just price, but competencies, arrival time, cancellation terms, and a fallback if the agency withdraws.'},
+    {title:'The midnight staffing crisis', text:'Nine nurses are unavailable for tomorrow’s shift. The hospital must deploy at least eight qualified nurses without exceeding $32,000. An agency has made an opening offer. Other possible routes may exist, but their availability, qualifications, timing, approvals, and risks are not yet established.'},
+    {title:'From leverage to agreement', text:'The agency is open to discussing a package. Your team must negotiate terms such as competencies, arrival time, cancellation terms, and a fallback if the agency withdraws. Do not treat a proposed term as confirmed until you have evidence.'},
     {title:'The agreement meets reality', text:'The shift begins. Staffing has changed public and employee confidence. Your team must decide how to communicate the outcome, allocate remaining resources, and prepare for the next staffing cycle.'}
   ];
 
-  const weekChoices = [
-    [
-      {title:'Accept the agency opening offer', money:30000,safety:-2,trust:-4,budget:-12, carry:'Costly single-source agreement', rationale:'Coverage is immediate, but the team has not tested alternatives or created leverage.'},
-      {title:'Build a complete verified BATNA', money:23500,safety:8,trust:7,budget:7, carry:'Verified partner plus internal coverage', rationale:'The team identified a complete lower-cost alternative and confirmed competencies.'},
-      {title:'Threaten withdrawal and delay', money:32000,safety:-12,trust:-10,budget:-5, carry:'High-pressure, unverified position', rationale:'Delay creates risk and makes the team less credible unless alternatives are proven.'}
-    ],
-    [
-      {title:'Agency package: $24,000 with guarantees', money:24000,safety:8,trust:6,budget:-2, carry:'Qualified agency agreement', rationale:'The package trades a modest premium for credential guarantees and simpler coordination.'},
-      {title:'Two-source BATNA: $23,500', money:23500,safety:6,trust:5,budget:8, carry:'Partner and internal coverage', rationale:'The team uses the lower-cost verified alternative despite coordination complexity.'},
-      {title:'Emergency counteroffer: $20,000', money:20000,safety:-8,trust:-5,budget:12, carry:'Unverified low-cost counteroffer', rationale:'Low price is attractive, but the team has not proven qualifications or availability.'}
-    ],
-    [
-      {title:'Transparent plan and community briefing', money:0,safety:7,trust:12,budget:3, carry:'Transparent recovery plan', rationale:'Clear communication preserves legitimacy and sets conditions for future staffing.'},
-      {title:'Protect executive flexibility; disclose little', money:0,safety:-3,trust:-14,budget:8, carry:'Closed-door recovery plan', rationale:'Flexibility may preserve control, but the lack of transparency risks trust.'},
-      {title:'Co-design recovery steps with staff', money:0,safety:9,trust:10,budget:-2, carry:'Shared governance recovery plan', rationale:'Staff participation strengthens implementation and distributes accountability.'}
-    ]
+  const roles = [
+    {name:'Hospital Administrator',interests:'Continuity of care, operational stability, and accountable decisions.',constraints:'Must coordinate departments and keep the response workable under time pressure.',contributions:'Can convene decision-makers and clarify who can authorize next steps.',seek:'Who owns the final operational approval, and by when?',prompt:'What must be true for a plan to be executable tonight?'},
+    {name:'Chief Nursing Officer',interests:'Safe coverage, staff capability, and sustainable workloads.',constraints:'Credentialing, fatigue, supervision, and scope-of-practice requirements.',contributions:'Can identify clinical coverage requirements and staffing checks.',seek:'Which qualifications and handoffs must be verified?',prompt:'What evidence would make coverage safe rather than merely available?'},
+    {name:'CFO / Finance',interests:'A defensible cost, budget limits, and clear financial exposure.',constraints:'Spending authority, unbudgeted costs, and uncertain terms.',contributions:'Can clarify the cap, approval path, and cost questions to resolve.',seek:'What is included in the quoted price, and who can approve exceptions?',prompt:'Which costs or contingencies could change the comparison?'},
+    {name:'Community Representative',interests:'Reliable care, transparency, and fair treatment of patients.',constraints:'Limited access to internal staffing or financial details.',contributions:'Can surface community impacts and communication needs.',seek:'Who may experience a gap in service, and what should be communicated?',prompt:'What would patients need to know to trust this response?'},
+    {name:'Labor / Union Representative',interests:'Safe working conditions, fair process, and respect for agreements.',constraints:'Contract provisions, availability, fatigue, and member consent.',contributions:'Can identify workforce concerns and consultation requirements.',seek:'Which work rules, consent, or notice requirements apply?',prompt:'Could this plan shift risk or workload onto current staff?'},
+    {name:'Agency Executive',interests:'A workable service commitment and clear terms.',constraints:'Staff availability, scope, credentialing, and cancellation conditions.',contributions:'Can clarify what the agency can actually commit to and document.',seek:'Who is assigned, when can they arrive, and what happens if plans change?',prompt:'Which terms can be confirmed in writing before the team relies on them?'}
+  ];
+  const investigationActions = [
+    {id:'internal',title:'Check internal staffing and workload',question:'Ask the staffing supervisor what internal coverage could realistically be offered.',fact:'The staffing supervisor says internal availability is not yet confirmed. A roster, fatigue check, and voluntary response are needed before relying on any internal coverage.'},
+    {id:'partners',title:'Contact regional partners',question:'Ask partner organizations about availability, credentials, timing, and conditions.',fact:'A regional liaison reports that partner organizations may be able to help, but each must confirm who is available, qualifications, release timing, and any conditions.'},
+    {id:'agency',title:'Verify the agency offer',question:'Ask what is included in the opening offer and what can be guaranteed.',fact:'The opening offer is eight nurses for $30,000. Arrival time, individual credentials, included fees, and cancellation protection still need written confirmation.'},
+    {id:'approval',title:'Map approval and timing',question:'Find the decision owner, spending authority, and latest safe confirmation time.',fact:'The scenario sets a $32,000 ceiling and requires at least eight qualified nurses for the shift. The team still needs to confirm who can authorize the final commitment and the operational deadline.'},
+    {id:'safety',title:'Consult the patient-safety lead',question:'Ask what minimum checks and handoffs are needed before staff can be deployed.',fact:'The patient-safety lead says headcount alone is insufficient: qualifications, unit fit, supervision, and a safe handoff must be checked before deployment.'}
+  ];
+  const hints = [
+    'Start broad: what would your team actually do if no agreement is reached?',
+    'Now check whether the plan has enough people, resources, timing, authority, and verified commitments to deliver the required outcome.',
+    'A goal is a target, an offer is a proposal, and a budget figure alone is not an alternative. Test whether every step is feasible and what could fail.'
   ];
 
   function fmt(n){return Number(n || 0).toLocaleString('en-US')}
   function normalizeCode(v){return (v || '').trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8)}
   function makeCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=chars[Math.floor(Math.random()*chars.length)];return c}
   function initialState(code){return {code,week:1,status:'active',createdAt:Date.now(),players:{},messages:{},decisions:{},meta:{safety:76,trust:55,budget:100,money:32000,carry:'No agreement reached'},carry:{}}}
+
+  function loadPrework(){
+    try{return JSON.parse(localStorage.getItem(PREWORK_KEY)||'{"units":{},"acknowledged":false}')}
+    catch(e){console.error('Could not read saved prework:',e);return {units:{},acknowledged:false,storageError:true}}
+  }
+  function savePrework(){
+    try{localStorage.setItem(PREWORK_KEY,JSON.stringify(prework));preworkStorageAvailable=true;return true}
+    catch(e){preworkStorageAvailable=false;console.error('Could not save prework:',e);showLobbyStatus('Your browser could not save prework locally. Enable browser storage before continuing.');return false}
+  }
+  function preworkComplete(){
+    return preworkStorageAvailable && prework.acknowledged===true && Number(prework.completedAt)>0 && Object.entries(PREWORK_FIELDS).every(([unit,fields])=>
+      fields.every(field=>String(prework.units?.[unit]?.[field]||'').trim().length>0)
+    );
+  }
+  function unitComplete(unit){
+    return PREWORK_FIELDS[unit].every(field=>String(prework.units?.[unit]?.[field]||'').trim().length>0);
+  }
+  function updatePreworkStatus(){
+    const done=preworkComplete();
+    $('preworkStatus').innerHTML=done
+      ? '<b>Prework complete on this browser.</b> Your saved reflections are ready. <a href="#prework-1" data-unit="1">Review or change your answers</a>.'
+      : '<b>'+(preworkStorageAvailable?'Prework not complete.':'Prework could not be saved in this browser.')+'</b> Complete every reflection, then acknowledge that you have reviewed all three units. <span class="fine">This is a learning checkpoint saved on this browser, not identity-verified or server-verified proof.</span>';
+    document.querySelectorAll('#createTeam,#joinTeam').forEach(button=>button.disabled=!done);
+  }
+  function openPrework(unit){
+    preworkUnit=Math.max(1,Math.min(3,Number(unit)||1));
+    $('lobby').classList.add('hidden');$('game').classList.add('hidden');$('prework').classList.remove('hidden');
+    renderPrework();
+    history.replaceState(null,'','#prework-'+preworkUnit);
+  }
+  function backToLobby(){
+    $('prework').classList.add('hidden');$('lobby').classList.remove('hidden');
+    history.replaceState(null,'','#simulation');
+    updatePreworkStatus();
+  }
+  function renderPrework(){
+    const headings=['A realistic alternative, not a label','Separate four different things','Prepare your own alternative'];
+    $('preworkHeading').textContent='Unit '+preworkUnit+' · '+headings[preworkUnit-1];
+    document.querySelectorAll('#prework .unit-nav [data-unit]').forEach(button=>button.classList.toggle('active',Number(button.dataset.unit)===preworkUnit));
+    const answer=(field)=>escapeHtml(prework.units?.[preworkUnit]?.[field]||'');
+    const area=(field,label,prompt)=>'<label for="pw-'+field+'"><b>'+label+'</b><textarea id="pw-'+field+'" data-field="'+field+'" placeholder="'+prompt+'">'+answer(field)+'</textarea></label>';
+    let html='';
+    if(preworkUnit===1){
+      html='<p><b>Best Alternative to a Negotiated Agreement (BATNA)</b> is the best realistic course of action available if no agreement is reached. In this simulation, we will say <b>best alternative plan</b>: the practical, evidence-based steps your team could take if negotiation does not produce an acceptable agreement.</p>'+
+        '<p>A strong alternative is more than a wish, a target, a threat, or a number. It is a workable course of action with people, resources, timing, approvals, and risks considered. It can change as you learn more.</p>'+
+        '<div class="prework-unit"><span class="eyebrow">Reflect</span>'+area('meaning','Explain the concept in your own words','What does “best alternative plan” mean in a negotiation?')+area('realistic','Explain what makes it realistic','What would you need to know or verify before relying on a no-agreement plan?')+'</div>';
+    }else if(preworkUnit===2){
+      html='<p>These terms are related, but they do different jobs. Use the prompts to put each into your own words; do not solve the simulation case here.</p><div class="definition-grid">'+
+        '<div class="definition"><b>Offer</b><p>A proposal made by one side about what an agreement could include.</p></div>'+
+        '<div class="definition"><b>Goal</b><p>An outcome you hope to achieve or target in negotiation.</p></div>'+
+        '<div class="definition"><b>Best alternative plan</b><p>Your best realistic course of action if no agreement is reached.</p></div>'+
+        '<div class="definition"><b>Walk-away point</b><p>The boundary beyond which you would reject an agreement because it is worse than your acceptable alternative or violates a necessary condition.</p></div></div>'+
+        '<div class="prework-unit"><span class="eyebrow">Apply the distinction</span>'+
+        area('offer','Offer · What makes something an offer?','How would you recognize a proposal rather than your own preferred outcome?')+
+        area('goal','Goal · What makes something a goal?','What is the difference between an aspiration and a feasible fallback?')+
+        area('alternative','Best alternative plan · What does it answer?','What practical question does your plan answer if talks fail?')+
+        area('walkaway','Walk-away point · What sets the boundary?','What conditions would make an agreement unacceptable to you?')+'</div>';
+    }else{
+      html='<p>Use this worksheet to prepare independently. Separate what is known from what you are assuming; leave uncertainty visible rather than filling it with guesses.</p><div class="prework-unit">'+
+        area('paths','Possible no-agreement paths','What different courses of action might be available if no agreement is reached?')+
+        area('facts','Confirmed facts versus assumptions','List what is confirmed, what is assumed, and how you know the difference.')+
+        area('resources','People, resources, timing, and approvals','Who or what is required? What must happen by when, and who can approve each step?')+
+        area('gaps','Gaps, risks, and dependencies','What is missing, uncertain, risky, or dependent on another person or organization?')+
+        area('verify','What to verify or improve','What questions, evidence, commitments, or plan improvements would make the alternative more reliable?')+
+        area('assessment','How to assess an offer against the plan','How will you compare an offer with your alternative, including feasibility, consequences, uncertainty, and non-financial interests?')+
+        '<label class="row"><input id="preworkAcknowledge" type="checkbox" style="width:auto;margin:0 6px 0 0" '+(prework.acknowledged?'checked':'')+'> I have completed and reviewed all three prework units. I understand this checkpoint is saved in this browser and does not verify my identity.</label>'+
+        '<p><button class="primary" id="completePrework" '+(allPreworkFieldsComplete()&&prework.acknowledged?'':'disabled')+'>Save completion and return to lobby</button></p></div>';
+    }
+    html+='<p class="fine" aria-live="polite">Unit '+preworkUnit+' reflection status: '+(unitComplete(preworkUnit)?'all required fields saved':'some required fields still need a response')+'. Changes save locally as you type; completion requires every response and your acknowledgement.</p>'+
+      '<div class="row between"><button class="secondary" id="previousUnit" '+(preworkUnit===1?'disabled':'')+'>Previous unit</button><button class="primary" id="nextUnit" '+(preworkUnit===3?'disabled':'')+'>Next unit</button></div>';
+    $('preworkUnit').innerHTML=html;
+    $('preworkUnit').querySelectorAll('textarea[data-field]').forEach(input=>input.addEventListener('input',()=>{
+      if(!prework.units[preworkUnit])prework.units[preworkUnit]={};
+      prework.units[preworkUnit][input.dataset.field]=input.value;
+      prework.acknowledged=false;prework.completedAt=null;
+      savePrework();updatePreworkStatus();
+      const complete=$('completePrework');
+      if(complete)complete.disabled=!allPreworkFieldsComplete()||!prework.acknowledged;
+    }));
+    const acknowledgement=$('preworkAcknowledge');
+    if(acknowledgement)acknowledgement.onchange=()=>{
+      prework.acknowledged=acknowledgement.checked;
+      if(!prework.acknowledged)prework.completedAt=null;
+      savePrework();updatePreworkStatus();
+      $('completePrework').disabled=!allPreworkFieldsComplete()||!prework.acknowledged;
+    };
+    if($('completePrework'))$('completePrework').onclick=()=>{
+      if(!allPreworkFieldsComplete()||!prework.acknowledged)return;
+      prework.completedAt=Date.now();savePrework();backToLobby();
+    };
+    $('previousUnit').onclick=()=>openPrework(preworkUnit-1);
+    $('nextUnit').onclick=()=>openPrework(preworkUnit+1);
+  }
+  function allPreworkFieldsComplete(){
+    return Object.entries(PREWORK_FIELDS).every(([unit,fields])=>fields.every(field=>String(prework.units?.[unit]?.[field]||'').trim().length>0));
+  }
 
   async function api(method,path,body){
     const res=await fetch(DB+path+'.json',{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
@@ -157,6 +284,7 @@
   function roomPath(){return '/rooms/'+roomCode}
 
   async function createRoom(){
+    if(!preworkComplete()){openPrework(1);return}
     const name=$('studentName').value.trim();
     if(!name){showLobbyStatus('Enter your name first.');return}
     const code=makeCode();
@@ -166,6 +294,7 @@
   }
 
   async function joinRoom(){
+    if(!preworkComplete()){openPrework(1);return}
     const name=$('studentName').value.trim();
     const code=normalizeCode($('teamCode').value);
     if(!name){showLobbyStatus('Enter your name first.');return}
@@ -177,7 +306,11 @@
   }
 
   async function addPlayer(name,role){
-    await api('PUT',roomPath()+'/players/'+uid,{name,role,joinedAt:Date.now(),lastSeen:Date.now()});
+    const playerPath=roomPath()+'/players/'+uid;
+    const existing=await api('GET',playerPath);
+    const profile={lastSeen:Date.now(),preworkStatus:'completed',preworkCompletedAt:prework.completedAt||Date.now()};
+    if(!existing){profile.name=name;profile.role=role;profile.joinedAt=Date.now()}
+    await api('PATCH',playerPath,profile);
     startRoom();
   }
 
@@ -193,12 +326,13 @@
   }
 
   function startRoom(){
+    if(!preworkComplete()){openPrework(1);return}
     $('lobby').classList.add('hidden');$('game').classList.remove('hidden');
     $('roomCode').textContent=roomCode;
     loadRoom();clearInterval(polling);polling=setInterval(loadRoom,1800);
   }
 
-  function leaveRoom(){clearInterval(polling);roomCode='';localStorage.removeItem('labRoom');room=null;$('game').classList.add('hidden');$('lobby').classList.remove('hidden')}
+  function leaveRoom(){clearInterval(polling);roomCode='';localStorage.removeItem('labRoom');room=null;$('game').classList.add('hidden');$('prework').classList.add('hidden');$('lobby').classList.remove('hidden')}
 
   function showLobbyStatus(text){$('lobbyStatus').textContent=text;$('lobbyStatus').classList.remove('hidden')}
 
@@ -230,61 +364,139 @@
     const week=(room.week||1)-1;
     const b=briefs[week];
     const carry=room.carry || {};
-    $('tab-brief').innerHTML='<span class="eyebrow">'+weekMeta[week].name+'</span><h2>'+b.title+'</h2><p>'+b.text+'</p>'+
-      '<div class="feedback"><b>Starting point for this week:</b> '+(carry.summary || 'No previous team decision. This is the opening round.')+'</div>'+
-      '<h3>Roles</h3><p class="muted">Use your stakeholder role to challenge assumptions, identify interests, and make a proposal other team members can evaluate.</p>';
+    let html='<span class="eyebrow">'+weekMeta[week].name+'</span><h2>'+b.title+'</h2><p>'+b.text+'</p>'+
+      '<div class="feedback"><b>Starting point for this week:</b> '+escapeHtml(carry.summary || 'No previous team decision. This is the opening round.')+'</div>';
+    if(week===0){
+      const discovered=room.discovery?.week1||{};
+      html+='<h3>Investigate before deciding</h3><p class="muted">Choose questions to investigate. Each reveals a scenario fact; the findings are shared with your room. A lead is not a confirmed commitment.</p><div class="action-grid">';
+      investigationActions.forEach(action=>{
+        html+='<div class="action-card"><h3>'+action.title+'</h3><p>'+action.question+'</p>'+
+          (discovered[action.id]?'<div class="fact"><b>Finding:</b> '+escapeHtml(discovered[action.id].fact||action.fact)+'</div>':'<button class="secondary investigate" data-action="'+action.id+'">Investigate this question</button>')+'</div>';
+      });
+      html+='</div>';
+    }
+    html+='<h3>Stakeholder role cards</h3><p class="muted">Use these as cues for what to ask and contribute—not as answers. Listen across roles before deciding.</p><div class="role-grid">';
+    roles.forEach(role=>{
+      html+='<article class="role-card"><h3>'+role.name+'</h3><p><b>Interests:</b> '+role.interests+'</p><p><b>Constraints:</b> '+role.constraints+'</p><p><b>Possible contributions:</b> '+role.contributions+'</p><p><b>Information to seek:</b> '+role.seek+'</p><p><b>Ask:</b> '+role.prompt+'</p></article>';
+    });
+    html+='</div>';
+    $('tab-brief').innerHTML=html;
+    $('tab-brief').querySelectorAll('.investigate').forEach(button=>button.onclick=async()=>{
+      const action=investigationActions.find(item=>item.id===button.dataset.action);
+      if(!action)return;
+      button.disabled=true;
+      try{
+        const player=room.players?.[uid]||{name:'Student',role:'Participant'};
+        await api('PUT',roomPath()+'/discovery/week1/'+action.id,{fact:action.fact,question:action.question,investigatedBy:player.name,investigatedAt:Date.now()});
+        await loadRoom();
+      }catch(e){button.disabled=false;showLobbyStatus('Could not save this investigation: '+e.message)}
+    });
   }
 
   function renderDecision(){
     const week=(room.week||1);
     const decisions=room.decisions || {};
-    const completed=weekChoices[week-1].length>0 && decisions['week'+week] && decisions['week'+week].choice;
+    const completed=decisions['week'+week] && decisions['week'+week].choice;
     const nextKey='week'+week+'|'+(completed?'complete':'edit');
     if(decisionKey===nextKey && $('tab-decision').children.length)return;
     decisionKey=nextKey;
     if(completed){
       const d=decisions['week'+week];
-      $('tab-decision').innerHTML='<span class="eyebrow">'+weekMeta[week-1].name+' decision</span><h2>Team decision recorded</h2><div class="feedback"><b>'+d.choice.title+'</b><p>'+d.choice.rationale+'</p></div><p><b>Primary rationale:</b> '+escapeHtml(d.rationale||'Not provided')+'</p>'+
+      $('tab-decision').innerHTML='<span class="eyebrow">'+weekMeta[week-1].name+' decision</span><h2>Team decision recorded</h2><div class="feedback"><b>'+escapeHtml(d.choice.title||'Team decision')+'</b><p>'+escapeHtml(d.feedback||d.choice.rationale||'The team recorded its reasoning.')+'</p></div>'+
+        '<p><b>Best alternative plan:</b> '+escapeHtml(d.alternativePlan||'Not recorded in this earlier decision.')+'</p><p><b>Uncertainties:</b> '+escapeHtml(d.uncertainties||'Not recorded.')+'</p><p><b>Agreement comparison:</b> '+escapeHtml(d.comparison||d.rationale||'Not recorded.')+'</p>'+
+        (week===3?'<p><b>What changed your assessment?</b> '+escapeHtml(d.changedAssessment||'Not recorded.')+'</p><p><b>What will you verify next?</b> '+escapeHtml(d.verifyNext||'Not recorded.')+'</p>':'')+
         (week<3?'<button class="primary" id="advanceWeek">Advance to '+weekMeta[week].name+' →</button>':'<button class="primary" id="exportReport">Download team report</button>');
       if($('advanceWeek'))$('advanceWeek').onclick=advanceWeek;
       if($('exportReport'))$('exportReport').onclick=exportReport;
       return;
     }
-    let html='<span class="eyebrow">'+weekMeta[week-1].name+' decision</span><h2>'+weekMeta[week-1].title+'</h2><p>Negotiate in the team room, then submit one team decision and rationale.</p><div class="choices">';
-    weekChoices[week-1].forEach((c,i)=>{
-      html+='<button class="choice" data-choice="'+i+'">'+String.fromCharCode(65+i)+'. '+c.title+'</button>';
-    });
-    html+='</div><label for="teamRationale"><b>Team rationale</b> (at least 40 characters)</label><textarea id="teamRationale" placeholder="Explain the interests, trade-offs, and stakeholder concerns behind this decision."></textarea><button class="primary" id="submitDecision" disabled>Record team decision</button>';
+    const prompts=[
+      {proposal:'Your team’s current best alternative plan',placeholder:'Describe the practical no-agreement course of action your team could take. Include the steps, responsible people, resources, timing, and approvals that would make it workable.'},
+      {proposal:'The proposed agreement or negotiation package',placeholder:'Describe the package your team is considering, including commitments and terms you would still need to confirm.'},
+      {proposal:'Your recovery and next-cycle plan',placeholder:'Describe how your team will manage the aftermath and prepare for the next staffing cycle.'}
+    ][week-1];
+    let html='<span class="eyebrow">'+weekMeta[week-1].name+' decision</span><h2>'+weekMeta[week-1].title+'</h2>'+
+      '<p>There is no answer key. Compare a realistic, complete alternative with the offer or agreement under discussion. Before recording, explain the plan, its uncertainties, and why the agreement is better or worse.</p>'+
+      (week===1?'<p><b>Opening offer for comparison:</b> the agency has offered eight nurses for $30,000. Treat arrival, qualifications, included costs, and cancellation terms as unverified until you investigate them.</p>':'')+
+      '<div class="hint"><b>Optional progressive hint:</b> <span id="hintText">No hint requested.</span> <button class="secondary" id="showHint">Show a hint</button></div>'+
+      '<label for="teamProposal"><b>'+prompts.proposal+'</b></label><textarea id="teamProposal" placeholder="'+prompts.placeholder+'"></textarea>'+
+      '<label for="alternativePlan"><b>Explain your best alternative plan</b> (at least 80 characters)</label><textarea id="alternativePlan" placeholder="Describe the complete course of action if no agreement is reached. What would people do, with which resources, by when, and under whose approval?"></textarea>'+
+      '<label for="evidence"><b>What evidence is confirmed, and what supports the plan?</b> (at least 40 characters)</label><textarea id="evidence" placeholder="Separate observed or confirmed facts from assumptions, leads, and commitments still to verify."></textarea>'+
+      '<label for="uncertainties"><b>What remains uncertain, and what could fail?</b> (at least 30 characters)</label><textarea id="uncertainties" placeholder="Name material unknowns, dependencies, risks, and how the team would respond."></textarea>'+
+      '<label for="comparison"><b>Why is the proposed agreement better or worse than the alternative?</b> (at least 40 characters)</label><textarea id="comparison" placeholder="Compare feasibility, safety, timing, cost, trust, and other interests; explain your walk-away considerations."></textarea>'+
+      (week===3?'<label for="changedAssessment"><b>Debrief: what changed your assessment?</b></label><textarea id="changedAssessment" placeholder="Which new facts, perspectives, or consequences changed how you see the choice?"></textarea><label for="verifyNext"><b>Debrief: what should the team verify next?</b></label><textarea id="verifyNext" placeholder="Name the next evidence, commitment, or follow-up to check."></textarea>':'')+
+      '<div id="liveFeedback" class="feedback" aria-live="polite">Feedback will respond to the completeness, evidence, feasibility, and risks in your explanation—not identify a correct answer.</div>'+
+      '<button class="primary" id="submitDecision" disabled>Record team decision</button>';
     $('tab-decision').innerHTML=html;
-    selectedChoice=null;
-    document.querySelectorAll('[data-choice]').forEach(b=>{
-      b.onclick=()=>{
-        document.querySelectorAll('[data-choice]').forEach(x=>x.classList.remove('selected'));
-        b.classList.add('selected');selectedChoice=Number(b.dataset.choice);$('submitDecision').disabled=false;
-      };
-    });
-    $('teamRationale').oninput=()=>{
-      $('submitDecision').disabled=!selectedChoice && selectedChoice!==0 || $('teamRationale').value.trim().length<40;
+    $('showHint').onclick=()=>{
+      decisionHint=Math.min(hints.length,decisionHint+1);
+      $('hintText').textContent=decisionHint?hints[decisionHint-1]:'No hint requested.';
+      $('showHint').disabled=decisionHint===hints.length;
     };
+    $('tab-decision').querySelectorAll('textarea').forEach(input=>input.addEventListener('input',()=>{
+      const assessment=assessDecision(readDecisionForm());
+      $('liveFeedback').innerHTML=assessment.html;
+      $('submitDecision').disabled=!decisionFormComplete(readDecisionForm(),week);
+    }));
     $('submitDecision').onclick=submitDecision;
   }
 
+  let decisionHint=0;
+  function readDecisionForm(){
+    return {
+      proposal:$('teamProposal')?.value.trim()||'',
+      alternativePlan:$('alternativePlan')?.value.trim()||'',
+      evidence:$('evidence')?.value.trim()||'',
+      uncertainties:$('uncertainties')?.value.trim()||'',
+      comparison:$('comparison')?.value.trim()||'',
+      changedAssessment:$('changedAssessment')?.value.trim()||'',
+      verifyNext:$('verifyNext')?.value.trim()||''
+    };
+  }
+  function decisionFormComplete(data,week){
+    return data.proposal.length>=20&&data.alternativePlan.length>=80&&data.evidence.length>=40&&
+      data.uncertainties.length>=30&&data.comparison.length>=40&&
+      (week!==3||(data.changedAssessment.length>=20&&data.verifyNext.length>=20));
+  }
+  function assessDecision(data){
+    const plan=data.alternativePlan.toLowerCase();
+    const components=[
+      /\b(people|staff|nurse|partner|volunteer|who|team)\b/.test(plan),
+      /\b(resource|budget|cost|fund|equipment|capacity|hour|shift)\b/.test(plan),
+      /\b(today|tonight|tomorrow|by |before|when|hour|time|deadline|shift)\b/.test(plan),
+      /\b(approv|authoriz|permission|decision.owner|sign.off|confirm)\b/.test(plan)
+    ];
+    const missing=['people or responsibility','resources','timing','approval or authority'].filter((_,index)=>!components[index]);
+    const html='<b>Adaptive reflection</b><ul class="decision-list">'+
+      '<li><b>Completeness:</b> '+(data.alternativePlan.length>=80?'You have described an alternative; check that it is a connected course of action, not only a target, offer, or budget figure.':'Add enough detail to explain what happens if no agreement is reached.')+'</li>'+
+      '<li><b>Evidence:</b> '+(data.evidence.length>=40?'Distinguish confirmed facts from assumptions and unverified leads.':'Identify the facts or commitments that would support your plan.')+'</li>'+
+      '<li><b>Feasibility:</b> '+(missing.length?'Consider the missing pieces: '+missing.join(', ')+'.':'You have mentioned people, resources, timing, and authority; check that each is actually available.')+'</li>'+
+      '<li><b>Uncertainty and risk:</b> '+(data.uncertainties.length>=30?'Name dependencies and what the team would do if an assumption proves false.':'State what remains uncertain and what could fail.')+'</li>'+
+      '<li><b>Comparison:</b> '+(data.comparison.length>=40?'Explain the trade-offs that make the agreement better or worse for your team.':'Compare the proposed agreement with the alternative, including consequences beyond price.')+'</li>'+
+      '</ul>';
+    return {html,components:components.filter(Boolean).length,complete:data.alternativePlan.length>=80,evidence:data.evidence.length>=40,uncertainty:data.uncertainties.length>=30,comparison:data.comparison.length>=40};
+  }
+
   async function submitDecision(){
-    const rationale=$('teamRationale').value.trim();
-    if(selectedChoice===null||rationale.length<40)return;
-    const week=room.week||1;
-    const choice=weekChoices[week-1][selectedChoice];
+    const data=readDecisionForm(),week=room.week||1;
+    if(!decisionFormComplete(data,week))return;
+    const assessment=assessDecision(data);
+    const feedback=assessment.html.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+    const title=data.proposal.slice(0,100);
+    const rationale='Alternative: '+data.alternativePlan.slice(0,110)+' | Uncertainties: '+data.uncertainties.slice(0,70)+' | Comparison: '+data.comparison.slice(0,100);
+    const quality=[assessment.complete,assessment.evidence,assessment.uncertainty,assessment.comparison,assessment.components>=3].filter(Boolean).length;
+    const adjustment=Math.round((quality/5-.5)*8);
+    const choice={title,rationale:feedback};
     const meta={...(room.meta||initialState(roomCode).meta)};
-    meta.safety=clamp(meta.safety+(choice.safety||0));
-    meta.trust=clamp(meta.trust+(choice.trust||0));
-    meta.budget=clamp(meta.budget+(choice.budget||0));
-    meta.money=Math.max(0,(meta.money||32000)-(choice.money||0));
-    meta.carry=choice.carry;
+    meta.safety=clamp(meta.safety+adjustment);
+    meta.trust=clamp(meta.trust+adjustment);
+    meta.budget=clamp(meta.budget+adjustment);
+    meta.carry=title;
     const player=room.players && room.players[uid] ? room.players[uid] : {name:'Student',role:'Student'};
     await api('PATCH',roomPath(),{
       meta,
-      carry:{summary:choice.carry+' · '+rationale.slice(0,180)},
-      ['decisions/week'+week]:{choice,rationale,submittedBy:player.name,submittedAt:Date.now()}
+      carry:{summary:title+' · '+rationale.slice(0,180)},
+      ['decisions/week'+week]:{choice,rationale,feedback,proposal:data.proposal,alternativePlan:data.alternativePlan,evidence:data.evidence,uncertainties:data.uncertainties,comparison:data.comparison,changedAssessment:data.changedAssessment,verifyNext:data.verifyNext,submittedBy:player.name,submittedAt:Date.now()}
     });
   }
 
@@ -331,21 +543,37 @@
     const decisions=room.decisions||{};
     const lines=['HPAM 6910 — Crisis Negotiation Lab','Team: '+roomCode,'Date: '+new Date().toLocaleString(),'',
       'TEAM STATE','Patient safety: '+(room.meta?.safety||0)+'/100','Trust: '+(room.meta?.trust||0)+'/100','Budget flexibility: '+(room.meta?.budget||0)+'/100','Remaining budget: $'+fmt(room.meta?.money||0),''];
-    for(let i=1;i<=3;i++){const d=decisions['week'+i];lines.push('WEEK '+i,d?d.choice.title:'No decision',d?d.rationale:'', '')}
+    for(let i=1;i<=3;i++){
+      const d=decisions['week'+i];
+      lines.push('WEEK '+i,d?d.choice.title:'No decision',
+        d?'Best alternative plan: '+(d.alternativePlan||'Not recorded'):'',
+        d?'Evidence: '+(d.evidence||'Not recorded'):'',
+        d?'Uncertainties: '+(d.uncertainties||'Not recorded'):'',
+        d?'Agreement comparison: '+(d.comparison||d.rationale||'Not recorded'):'',
+        d?'What changed the assessment: '+(d.changedAssessment||'Not recorded'):'',
+        d?'What to verify next: '+(d.verifyNext||'Not recorded'):'','');
+    }
     const blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=url;a.download='HPAM6910_team_'+roomCode+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
 
-  document.querySelectorAll('.tab').forEach(tab=>tab.onclick=()=>{
+  document.querySelectorAll('.tabs .tab').forEach(tab=>tab.onclick=()=>{
     document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');
     ['brief','decision','chat'].forEach(name=>$('tab-'+name).classList.toggle('hidden',name!==tab.dataset.tab));
   });
+  document.addEventListener('click',event=>{
+    const link=event.target.closest('[data-unit]');
+    if(!link)return;
+    event.preventDefault();openPrework(link.dataset.unit);
+  });
+  $('backToSimulation').onclick=backToLobby;
   $('createTeam').onclick=()=>createRoom().catch(e=>showLobbyStatus(e.message));
   $('joinTeam').onclick=()=>joinRoom().catch(e=>showLobbyStatus(e.message));
   $('leaveTeam').onclick=leaveRoom;
   $('sendChat').onclick=sendChat;
   $('chatInput').onkeydown=e=>{if(e.key==='Enter')sendChat()};
-  if(roomCode){$('teamCode').value=roomCode}
+  updatePreworkStatus();
+  if(roomCode){$('teamCode').value=roomCode;if(preworkComplete())startRoom()}
 })();
 </script>
 </body>
