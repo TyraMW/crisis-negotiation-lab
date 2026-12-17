@@ -375,10 +375,14 @@
       });
       html+='</div>';
     }
-    html+='<h3>Stakeholder role cards</h3><p class="muted">Use these as cues for what to ask and contribute—not as answers. Listen across roles before deciding.</p><div class="role-grid">';
-    roles.forEach(role=>{
-      html+='<article class="role-card"><h3>'+role.name+'</h3><p><b>Interests:</b> '+role.interests+'</p><p><b>Constraints:</b> '+role.constraints+'</p><p><b>Possible contributions:</b> '+role.contributions+'</p><p><b>Information to seek:</b> '+role.seek+'</p><p><b>Ask:</b> '+role.prompt+'</p></article>';
-    });
+    const selectedRole=room.players?.[uid]?.role||$('role').value;
+    const roleCard=roles.find(role=>role.name===selectedRole);
+    html+='<h3>Your stakeholder role</h3><p class="muted">Use your role card as a cue for what to ask and contribute—not as an answer. Listen across roles before deciding.</p><div class="role-grid">';
+    if(roleCard){
+      html+='<article class="role-card"><h3>'+roleCard.name+'</h3><p><b>Interests:</b> '+roleCard.interests+'</p><p><b>Constraints:</b> '+roleCard.constraints+'</p><p><b>Possible contributions:</b> '+roleCard.contributions+'</p><p><b>Information to seek:</b> '+roleCard.seek+'</p><p><b>Ask:</b> '+roleCard.prompt+'</p></article>';
+    }else{
+      html+='<p class="muted">No role card is available for '+escapeHtml(selectedRole)+'. Your selected role remains active in the team room.</p>';
+    }
     html+='</div>';
     $('tab-brief').innerHTML=html;
     $('tab-brief').querySelectorAll('.investigate').forEach(button=>button.onclick=async()=>{
