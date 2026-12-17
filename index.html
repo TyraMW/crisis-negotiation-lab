@@ -19,15 +19,65 @@
     .decision-list{padding-left:18px}.decision-list li{margin:8px 0}.fine{font-size:12px;color:#607581}.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:20px;letter-spacing:.12em}.alert{background:#fff5e9;border-left:4px solid var(--orange);padding:12px;border-radius:6px}
     .tabs{display:flex;gap:8px;margin-bottom:14px}.tab{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 12px;font-weight:750}.tab.active{background:var(--teal);color:#fff;border-color:var(--teal)}
     .prework-links{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.prework-link{display:block;text-decoration:none;color:var(--ink);border:1px solid #cbdce3;border-radius:12px;padding:14px;background:#f9fbfc}.prework-link:hover,.prework-link:focus-visible{border-color:var(--teal);background:var(--mint);outline:2px solid #9ee5d9}.prework-link strong{display:block;color:var(--teal);margin-bottom:5px}.prework-layout{display:grid;grid-template-columns:1fr 280px;gap:18px}.prework-unit{border:1px solid var(--line);border-radius:12px;padding:15px;margin:12px 0;background:#f9fbfc}.definition-grid,.role-grid,.action-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.definition,.role-card,.action-card{border:1px solid var(--line);border-radius:11px;padding:13px;background:#f9fbfc}.role-card h3,.action-card h3{margin:0 0 7px}.unit-nav{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.unit-nav button.active{background:var(--teal);color:#fff}.progress-list{padding-left:20px}.progress-list li{margin:9px 0}.fact{border-left:4px solid var(--teal);background:#edf9f5;padding:12px 14px;margin:10px 0;border-radius:5px}.hint{background:#f1f5fa;border-radius:8px;padding:12px;margin:10px 0}.feedback.warning{background:#fff7eb;border-color:var(--orange)}.small-label{font-size:13px;color:#49616d;font-weight:700}
+    :root{--ink:#163247;--teal:#08766d;--mint:#e7f7f2;--orange:#bd673c;--canvas:#f3f6f7;--line:#dce6eb}
+    body{background:radial-gradient(ellipse at 12% 0%,#dcefeb 0,transparent 35%),var(--canvas)}
+    header{position:relative;isolation:isolate;overflow:hidden;padding:38px 20px 46px;background:linear-gradient(115deg,#073b46 0%,#0b5960 58%,#11796f 100%)}
+    header::before{content:"";position:absolute;z-index:-1;width:540px;height:540px;border:1px solid #ffffff20;border-radius:50%;right:-150px;top:-350px;box-shadow:0 0 0 55px #ffffff08,0 0 0 110px #ffffff06}
+    .hero-inner{max-width:1180px;margin:auto;display:grid;grid-template-columns:1.04fr .96fr;gap:48px;align-items:center}
+    .hero-copy small{display:inline-flex;align-items:center;gap:10px;letter-spacing:.13em;color:#a8f0df;font-size:12px}
+    .hero-mark{display:inline-grid;place-items:center;width:34px;height:34px;border:1px solid #8fe3d066;border-radius:11px;background:#ffffff12;font-size:11px}
+    header h1{max-width:620px;font-size:clamp(38px,5.3vw,64px);letter-spacing:-.04em;line-height:1.02;margin:18px 0}
+    header p{max-width:560px;font-size:17px;line-height:1.6;color:#d9ecee}
+    .hero-tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+    .hero-tags span{border:1px solid #ffffff30;background:#ffffff12;color:#e5f7f4;padding:8px 11px;border-radius:99px;font-size:12px;font-weight:750}
+    .hero-photo{position:relative;margin:0;min-height:320px;aspect-ratio:1.32;border:1px solid #ffffff40;border-radius:24px;overflow:hidden;box-shadow:0 24px 60px #031e2660;background:#124c50}
+    .hero-photo img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+    .hero-photo::after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#092f37cc)}
+    .hero-photo figcaption{position:absolute;z-index:1;left:18px;right:18px;bottom:15px;display:flex;justify-content:space-between;align-items:end;color:#fff;font-size:12px}
+    .hero-photo figcaption strong{font-size:15px}
+    .hero-photo a{color:#d5f8ee}
+    .hero-cta{display:inline-flex;align-items:center;gap:8px;margin-top:24px;color:#073b46;background:#b8f1df;border-radius:10px;padding:12px 16px;text-decoration:none;font-weight:850;box-shadow:0 6px 16px #042c3030}
+    .hero-cta:hover{transform:translateY(-1px);background:#d7fff0}
+    main{padding-top:30px}
+    .card{border-color:#d7e3e7;border-radius:18px;box-shadow:0 12px 34px #1730470c}
+    #lobby{border-top:4px solid #0b9384;background:linear-gradient(145deg,#fff 70%,#f0faf7)}
+    .prework-link{position:relative;min-height:124px;padding:17px 17px 16px 70px;border-radius:14px;background:#fff;box-shadow:0 4px 14px #17304708;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+    .prework-link:hover,.prework-link:focus-visible{transform:translateY(-3px);box-shadow:0 12px 24px #17304712}
+    .link-icon{position:absolute;left:16px;top:17px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#e6f5f0;color:#08766d}
+    .link-icon svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .prework-link strong{font-size:14px;letter-spacing:.01em}
+    .brief-header{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(210px,.7fr);gap:20px;align-items:center;margin-bottom:16px}
+    .brief-visual{position:relative;margin:0;min-height:175px;aspect-ratio:1.6;border-radius:15px;overflow:hidden;background:#dce9e7}
+    .brief-visual img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+    .brief-visual figcaption{position:absolute;right:10px;bottom:8px;padding:4px 7px;border-radius:6px;background:#073b46cc;color:white;font-size:10px}
+    .brief-visual a{color:#e1fff4}
+    .action-card,.role-card,.definition,.prework-unit{border-color:#dbe7e9;border-radius:14px}
+    .primary,.secondary,.tab{transition:background .16s ease,transform .16s ease,box-shadow .16s ease}
+    .primary,.secondary{border-radius:10px}
+    .primary:hover:not(:disabled),.secondary:hover:not(:disabled),.tab:hover{transform:translateY(-1px);box-shadow:0 5px 14px #17304718}
+    .weeks .week{border-radius:12px;padding:13px}
+    .meter .track{height:10px}
+    .badge{padding:7px 11px}
+    @media(max-width:760px){header{padding:28px 17px 32px}.hero-inner{grid-template-columns:1fr;gap:25px}.hero-photo{min-height:220px;aspect-ratio:1.55}.hero-copy h1{font-size:clamp(38px,11vw,54px)}.prework-links{grid-template-columns:1fr}.prework-link{min-height:98px}.brief-header{grid-template-columns:1fr}.brief-visual{min-height:190px;aspect-ratio:1.8}}
     @media(max-width:760px){.prework-links,.definition-grid,.role-grid,.action-grid,.prework-layout{grid-template-columns:1fr}}
-    @media(max-width:760px){.grid{grid-template-columns:1fr}.weeks{grid-template-columns:1fr}.card{padding:17px}header{padding:22px 17px}}
+    @media(max-width:760px){.grid{grid-template-columns:1fr}.weeks{grid-template-columns:1fr}.card{padding:17px}header{padding:28px 17px 32px}}
   </style>
 </head>
 <body>
 <header>
-  <small>TULANE UNIVERSITY · HPAM 6910</small>
-  <h1>Crisis Negotiation Lab</h1>
-  <p>Three-week healthcare leadership simulation · negotiate, adapt, and decide together</p>
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <small><span class="hero-mark">HPAM</span> TULANE UNIVERSITY · HEALTHCARE LEADERSHIP</small>
+      <h1>Crisis Negotiation Lab</h1>
+      <p>Practice the questions, evidence, and team decisions that help leaders navigate high-stakes uncertainty.</p>
+      <div class="hero-tags"><span>3-week simulation</span><span>Team-based learning</span><span>HPAM 6910</span></div>
+      <a class="hero-cta" href="#lobby">Begin with the prework <span aria-hidden="true">↓</span></a>
+    </div>
+    <figure class="hero-photo">
+      <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&amp;fit=crop&amp;w=1400&amp;q=85" alt="Colleagues share ideas around a table and a wall of planning notes" fetchpriority="high">
+      <figcaption><strong>Better decisions begin with better questions.</strong><a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer">Photo via Unsplash</a></figcaption>
+    </figure>
+  </div>
 </header>
 <main>
   <section id="lobby" class="card">
@@ -36,9 +86,9 @@
     <p>Complete the three short prework units before creating or joining a team. Then your team will investigate the case, build a realistic best alternative plan, and negotiate across three sessions.</p>
     <div id="preworkStatus" class="feedback" aria-live="polite"></div>
     <nav class="prework-links" aria-label="Prework units">
-      <a class="prework-link" href="#prework-1" data-unit="1"><strong>01 · The idea</strong>What a best alternative plan means</a>
-      <a class="prework-link" href="#prework-2" data-unit="2"><strong>02 · The boundaries</strong>Offer, goal, alternative, walk-away point</a>
-      <a class="prework-link" href="#prework-3" data-unit="3"><strong>03 · Your worksheet</strong>Prepare and save your own analysis</a>
+      <a class="prework-link" href="#prework-1" data-unit="1"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5M8 11h6M11 8v6"></path></svg></span><strong>01 · The idea</strong>What a best alternative plan means</a>
+      <a class="prework-link" href="#prework-2" data-unit="2"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"></path><circle cx="8" cy="5" r="2"></circle><circle cx="15" cy="12" r="2"></circle><circle cx="10" cy="19" r="2"></circle></svg></span><strong>02 · The boundaries</strong>Offer, goal, alternative, walk-away point</a>
+      <a class="prework-link" href="#prework-3" data-unit="3"><span class="link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h10l3 3v13H7zM7 7H4v13h13M10 12h7M10 16h7"></path><path d="M14 4v4h5"></path></svg></span><strong>03 · Your worksheet</strong>Prepare and save your own analysis</a>
     </nav>
     <div class="grid">
       <div>
@@ -151,6 +201,11 @@
     {title:'The midnight staffing crisis', text:'Nine nurses are unavailable for tomorrow’s shift. The hospital must deploy at least eight qualified nurses without exceeding $32,000. An agency has made an opening offer. Other possible routes may exist, but their availability, qualifications, timing, approvals, and risks are not yet established.'},
     {title:'From leverage to agreement', text:'The agency is open to discussing a package. Your team must negotiate terms such as competencies, arrival time, cancellation terms, and a fallback if the agency withdraws. Do not treat a proposed term as confirmed until you have evidence.'},
     {title:'The agreement meets reality', text:'The shift begins. Staffing has changed public and employee confidence. Your team must decide how to communicate the outcome, allocate remaining resources, and prepare for the next staffing cycle.'}
+  ];
+  const weekPhotos = [
+    {src:'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1000&q=80',alt:'Colleagues reviewing notes and a laptop together',caption:'Discover · separate facts from assumptions'},
+    {src:'https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1000&q=80',alt:'A small team discussing a proposal around a table',caption:'Negotiate · test the package'},
+    {src:'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1000&q=80',alt:'A clinician in a white coat using a phone while wearing a stethoscope',caption:'Adapt · coordinate the next steps'}
   ];
 
   const roles = [
@@ -363,8 +418,10 @@
   function renderBrief(){
     const week=(room.week||1)-1;
     const b=briefs[week];
+    const photo=weekPhotos[week];
     const carry=room.carry || {};
-    let html='<span class="eyebrow">'+weekMeta[week].name+'</span><h2>'+b.title+'</h2><p>'+b.text+'</p>'+
+    let html='<div class="brief-header"><div><span class="eyebrow">'+weekMeta[week].name+'</span><h2>'+b.title+'</h2><p>'+b.text+'</p></div>'+
+      '<figure class="brief-visual"><img src="'+photo.src+'" alt="'+photo.alt+'" loading="lazy" decoding="async"><figcaption><a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer">Photo via Unsplash</a></figcaption></figure></div>'+
       '<div class="feedback"><b>Starting point for this week:</b> '+escapeHtml(carry.summary || 'No previous team decision. This is the opening round.')+'</div>';
     if(week===0){
       const discovered=room.discovery?.week1||{};
