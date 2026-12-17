@@ -52,6 +52,11 @@
     .brief-visual figcaption{position:absolute;right:10px;bottom:8px;padding:4px 7px;border-radius:6px;background:#073b46cc;color:white;font-size:10px}
     .brief-visual a{color:#e1fff4}
     .action-card,.role-card,.definition,.prework-unit{border-color:#dbe7e9;border-radius:14px}
+    .outcome-choice{display:grid;gap:6px}
+    .outcome-choices{margin:12px 0}
+    .outcome-impact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+    .outcome-impact span{display:block;padding:9px 10px;border:1px solid #dce6eb;border-radius:9px;background:#fff;font-size:13px;font-weight:750}
+    .dashboard-impact{padding:10px 12px;border-radius:9px;background:#edf9f5;color:#315b59}
     .primary,.secondary,.tab{transition:background .16s ease,transform .16s ease,box-shadow .16s ease}
     .primary,.secondary{border-radius:10px}
     .primary:hover:not(:disabled),.secondary:hover:not(:disabled),.tab:hover{transform:translateY(-1px);box-shadow:0 5px 14px #17304718}
@@ -60,7 +65,7 @@
     .badge{padding:7px 11px}
     @media(max-width:760px){header{padding:28px 17px 32px}.hero-inner{grid-template-columns:1fr;gap:25px}.hero-photo{min-height:220px;aspect-ratio:1.55}.hero-copy h1{font-size:clamp(38px,11vw,54px)}.prework-links{grid-template-columns:1fr}.prework-link{min-height:98px}.brief-header{grid-template-columns:1fr}.brief-visual{min-height:190px;aspect-ratio:1.8}}
     @media(max-width:760px){.prework-links,.definition-grid,.role-grid,.action-grid,.prework-layout{grid-template-columns:1fr}}
-    @media(max-width:760px){.grid{grid-template-columns:1fr}.weeks{grid-template-columns:1fr}.card{padding:17px}header{padding:28px 17px 32px}}
+    @media(max-width:760px){.grid{grid-template-columns:1fr}.weeks{grid-template-columns:1fr}.card{padding:17px}header{padding:28px 17px 32px}.outcome-impact{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -160,6 +165,8 @@
           <p class="muted">Budget figure carried forward</p>
           <div class="stat">$<span id="money"></span></div>
           <p class="fine" id="carryForward"></p>
+          <p class="fine dashboard-impact" id="dashboardImpact" aria-live="polite"></p>
+          <p class="fine">The meters show modeled trade-offs, not forecasts or a score of decision quality. They cap at 0–100; the dollar figure is a budget reference, not a spend estimate.</p>
         </div>
         <div class="card">
           <h3>Participants</h3>
@@ -228,8 +235,26 @@
     'Now check whether the plan has enough people, resources, timing, authority, and verified commitments to deliver the required outcome.',
     'A goal is a target, an offer is a proposal, and a budget figure alone is not an alternative. Test whether every step is feasible and what could fail.'
   ];
+  const decisionOutcomes = [
+    [
+      {id:'verify',title:'Verify critical commitments before committing',tradeoff:'Checking availability, qualifications, timing, and authority improves reliability but uses scarce time.',impact:{safety:6,trust:2,budget:-2}},
+      {id:'stage',title:'Stage a response while keeping a fallback',tradeoff:'Making only confirmed commitments preserves options, but coordinating parallel paths takes capacity.',impact:{safety:3,trust:4,budget:2}},
+      {id:'speed',title:'Prioritize speed on the most available route',tradeoff:'A faster response may protect timing, while unverified terms leave more execution risk.',impact:{safety:-5,trust:1,budget:-3}}
+    ],
+    [
+      {id:'safeguards',title:'Secure the key terms in writing',tradeoff:'Written capability, timing, fee, and cancellation terms improve clarity but may narrow flexibility.',impact:{safety:5,trust:3,budget:-3}},
+      {id:'balance',title:'Balance the package across confirmed options',tradeoff:'Using more than one confirmed route reduces reliance on a single commitment but adds coordination work.',impact:{safety:3,trust:3,budget:2}},
+      {id:'fallback',title:'Keep negotiating while retaining a viable fallback',tradeoff:'A fallback preserves options, but delay may affect timing and stakeholder confidence.',impact:{safety:1,trust:-2,budget:4}}
+    ],
+    [
+      {id:'codesign',title:'Co-design recovery steps with affected staff',tradeoff:'Shared ownership supports implementation but requires time and coordination.',impact:{safety:4,trust:5,budget:-2}},
+      {id:'transparent',title:'Share a transparent update with stakeholders',tradeoff:'Clear communication can build confidence, while public commitments create follow-through obligations.',impact:{safety:2,trust:7,budget:-1}},
+      {id:'verify',title:'Limit broad communication while validating facts',tradeoff:'Caution avoids premature claims, but withholding updates can weaken confidence.',impact:{safety:1,trust:-5,budget:3}}
+    ]
+  ];
 
   function fmt(n){return Number(n || 0).toLocaleString('en-US')}
+  function fmtDelta(n){const value=Number(n)||0;return (value>0?'+':'')+value}
   function normalizeCode(v){return (v || '').trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8)}
   function makeCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=chars[Math.floor(Math.random()*chars.length)];return c}
   function initialState(code){return {code,week:1,status:'active',createdAt:Date.now(),players:{},messages:{},decisions:{},meta:{safety:76,trust:55,budget:100,money:32000,carry:'No agreement reached'},carry:{}}}
@@ -382,6 +407,7 @@
 
   function startRoom(){
     if(!preworkComplete()){openPrework(1);return}
+    decisionKey='';
     $('lobby').classList.add('hidden');$('game').classList.remove('hidden');
     $('roomCode').textContent=roomCode;
     loadRoom();clearInterval(polling);polling=setInterval(loadRoom,1800);
@@ -399,6 +425,14 @@
     $('budget').style.width=clamp(meta.budget)+'%';$('budgetValue').textContent=meta.budget+'/100';
     $('money').textContent=fmt(meta.money);
     $('carryForward').textContent='Carried forward: '+(meta.carry || 'No agreement reached');
+    const outcomeWeek=[3,2,1].find(n=>room.decisions?.['week'+n]?.outcome);
+    if(outcomeWeek){
+      const outcome=room.decisions['week'+outcomeWeek].outcome;
+      const impact=outcome.impact||{};
+      $('dashboardImpact').textContent='Latest applied path (Week '+outcomeWeek+'): '+(outcome.title||'Team path')+' · Safety '+fmtDelta(impact.safety)+' · Trust '+fmtDelta(impact.trust)+' · Flexibility '+fmtDelta(impact.budget);
+    }else{
+      $('dashboardImpact').textContent='Record the team’s reasoning, then select a scenario path to update these meters.';
+    }
     $('connectionStatus').textContent='Live connection active';
     renderWeeks();
     renderBrief();
@@ -458,15 +492,42 @@
     const week=(room.week||1);
     const decisions=room.decisions || {};
     const completed=decisions['week'+week] && decisions['week'+week].choice;
-    const nextKey='week'+week+'|'+(completed?'complete':'edit');
+    const outcomeId=decisions['week'+week]?.outcome?.id||'pending';
+    const nextKey='week'+week+'|'+(completed?'complete':'edit')+'|'+outcomeId;
     if(decisionKey===nextKey && $('tab-decision').children.length)return;
     decisionKey=nextKey;
     if(completed){
       const d=decisions['week'+week];
+      const outcomes=decisionOutcomes[week-1];
+      let followup='';
+      if(d.outcome){
+        const impact=d.outcome.impact||{};
+        const after=(key)=>{
+          const result=d.outcome.metrics?.[key];
+          return result&&Number.isFinite(Number(result.after))?' → '+Number(result.after)+'/100'+(result.capped?' (cap)':''):'';
+        };
+        followup='<h3>Scenario path recorded</h3><div class="feedback"><b>'+escapeHtml(d.outcome.title||'Team path')+'</b><p>'+escapeHtml(d.outcome.tradeoff||'The team recorded its selected path.')+'</p>'+
+          '<div class="outcome-impact"><span>Safety '+fmtDelta(impact.safety)+after('safety')+'</span><span>Trust '+fmtDelta(impact.trust)+after('trust')+'</span><span>Budget flexibility '+fmtDelta(impact.budget)+after('budget')+'</span></div>'+
+          '<p class="fine">These modeled effects are consequence cues for discussion, not predictions or a score of decision quality.</p></div>';
+      }else{
+        followup='<h3>Choose the team’s next move</h3><p>Your written decision is saved. Now select the path the team will take. Its modeled effects will update the dashboard, and your group must record one path before the next week can open.</p>'+
+          '<div class="choices outcome-choices">'+outcomes.map(outcome=>'<button class="choice outcome-choice" data-outcome="'+outcome.id+'"><b>'+escapeHtml(outcome.title)+'</b><span class="muted">'+escapeHtml(outcome.tradeoff)+'</span></button>').join('')+'</div>'+
+          '<p class="fine">No option is a hidden answer key. Choose the path that best fits your reasoning, evidence, and stated uncertainties.</p><p id="outcomeStatus" class="fine" aria-live="polite"></p>';
+      }
       $('tab-decision').innerHTML='<span class="eyebrow">'+weekMeta[week-1].name+' decision</span><h2>Team decision recorded</h2><div class="feedback"><b>'+escapeHtml(d.choice.title||'Team decision')+'</b><p>'+escapeHtml(d.feedback||d.choice.rationale||'The team recorded its reasoning.')+'</p></div>'+
         '<p><b>Best alternative plan:</b> '+escapeHtml(d.alternativePlan||'Not recorded in this earlier decision.')+'</p><p><b>Uncertainties:</b> '+escapeHtml(d.uncertainties||'Not recorded.')+'</p><p><b>Agreement comparison:</b> '+escapeHtml(d.comparison||d.rationale||'Not recorded.')+'</p>'+
         (week===3?'<p><b>What changed your assessment?</b> '+escapeHtml(d.changedAssessment||'Not recorded.')+'</p><p><b>What will you verify next?</b> '+escapeHtml(d.verifyNext||'Not recorded.')+'</p>':'')+
-        (week<3?'<button class="primary" id="advanceWeek">Advance to '+weekMeta[week].name+' →</button>':'<button class="primary" id="exportReport">Download team report</button>');
+        followup+
+        (d.outcome?(week<3?'<button class="primary" id="advanceWeek">Open '+weekMeta[week].name+' brief →</button>':'<button class="primary" id="exportReport">Download team report</button>'):'<p class="fine">The next brief stays locked until your team records a scenario path.</p>');
+      $('tab-decision').querySelectorAll('[data-outcome]').forEach(button=>button.onclick=async()=>{
+        $('tab-decision').querySelectorAll('[data-outcome]').forEach(option=>option.disabled=true);
+        $('outcomeStatus').textContent='Saving the team’s scenario path…';
+        try{await recordDecisionOutcome(button.dataset.outcome)}
+        catch(e){
+          $('tab-decision').querySelectorAll('[data-outcome]').forEach(option=>option.disabled=false);
+          $('outcomeStatus').textContent='Could not save this path: '+e.message;
+        }
+      });
       if($('advanceWeek'))$('advanceWeek').onclick=advanceWeek;
       if($('exportReport'))$('exportReport').onclick=exportReport;
       return;
@@ -522,10 +583,10 @@
   function assessDecision(data){
     const plan=data.alternativePlan.toLowerCase();
     const components=[
-      /\b(people|staff|nurse|partner|volunteer|who|team)\b/.test(plan),
-      /\b(resource|budget|cost|fund|equipment|capacity|hour|shift)\b/.test(plan),
-      /\b(today|tonight|tomorrow|by |before|when|hour|time|deadline|shift)\b/.test(plan),
-      /\b(approv|authoriz|permission|decision.owner|sign.off|confirm)\b/.test(plan)
+      /\b(people|staff|nurses?|partners?|volunteers?|responsib\w*|who|team)\b/.test(plan),
+      /\b(resources?|budget|costs?|funds?|equipment|capacity|hours?|shifts?)\b/.test(plan),
+      /\b(today|tonight|tomorrow|by|before|when|hours?|time|timing|deadline|shift)\b/.test(plan),
+      /\b(approv\w*|authoriz\w*|permission|decision\s+owner|sign[-\s]+off|confirm\w*)\b/.test(plan)
     ];
     const missing=['people or responsibility','resources','timing','approval or authority'].filter((_,index)=>!components[index]);
     const html='<b>Adaptive reflection</b><ul class="decision-list">'+
@@ -540,30 +601,54 @@
 
   async function submitDecision(){
     const data=readDecisionForm(),week=room.week||1;
-    if(!decisionFormComplete(data,week))return;
+    if(!room||!decisionFormComplete(data,week)||room.decisions?.['week'+week]?.choice)return;
     const assessment=assessDecision(data);
     const feedback=assessment.html.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
     const title=data.proposal.slice(0,100);
     const rationale='Alternative: '+data.alternativePlan.slice(0,110)+' | Uncertainties: '+data.uncertainties.slice(0,70)+' | Comparison: '+data.comparison.slice(0,100);
-    const quality=[assessment.complete,assessment.evidence,assessment.uncertainty,assessment.comparison,assessment.components>=3].filter(Boolean).length;
-    const adjustment=Math.round((quality/5-.5)*8);
     const choice={title,rationale:feedback};
-    const meta={...(room.meta||initialState(roomCode).meta)};
-    meta.safety=clamp(meta.safety+adjustment);
-    meta.trust=clamp(meta.trust+adjustment);
-    meta.budget=clamp(meta.budget+adjustment);
-    meta.carry=title;
     const player=room.players && room.players[uid] ? room.players[uid] : {name:'Student',role:'Student'};
     await api('PATCH',roomPath(),{
-      meta,
-      carry:{summary:title+' · '+rationale.slice(0,180)},
       ['decisions/week'+week]:{choice,rationale,feedback,proposal:data.proposal,alternativePlan:data.alternativePlan,evidence:data.evidence,uncertainties:data.uncertainties,comparison:data.comparison,changedAssessment:data.changedAssessment,verifyNext:data.verifyNext,submittedBy:player.name,submittedAt:Date.now()}
     });
+    await loadRoom();
+  }
+
+  async function recordDecisionOutcome(outcomeId){
+    if(!room)return;
+    const week=room.week||1;
+    const decision=room.decisions?.['week'+week];
+    if(!decision?.choice)throw new Error('Record the team’s written decision first.');
+    if(decision.outcome){await loadRoom();return}
+    const option=decisionOutcomes[week-1].find(outcome=>outcome.id===outcomeId);
+    if(!option)throw new Error('The selected scenario path is unavailable.');
+    const meta={...(room.meta||initialState(roomCode).meta)};
+    const defaults=initialState(roomCode).meta;
+    const metrics={};
+    ['safety','trust','budget'].forEach(key=>{
+      const current=Number(meta[key]??defaults[key]);
+      const before=Number.isFinite(current)?current:defaults[key];
+      const raw=before+option.impact[key];
+      const after=clamp(raw);
+      meta[key]=after;
+      metrics[key]={before,delta:option.impact[key],after,capped:after!==raw};
+    });
+    meta.carry=option.title;
+    const player=room.players&&room.players[uid]?room.players[uid]:{name:'Student',role:'Student'};
+    const outcome={id:option.id,title:option.title,tradeoff:option.tradeoff,impact:option.impact,metrics,selectedBy:player.name,selectedAt:Date.now()};
+    await api('PATCH',roomPath(),{
+      meta,
+      carry:{summary:option.title+' · '+(decision.choice.title||'Team decision')+' — '+(decision.rationale||'').slice(0,130)},
+      ['decisions/week'+week+'/outcome']:outcome
+    });
+    await loadRoom();
   }
 
   async function advanceWeek(){
-    if(!room||room.week>=3)return;
+    if(!room||room.week>=3||!room.decisions?.['week'+room.week]?.outcome)return;
     await api('PATCH',roomPath(),{week:room.week+1,status:'active'});
+    await loadRoom();
+    document.querySelector('.tabs .tab[data-tab="brief"]').click();
   }
 
   function renderPlayers(){
@@ -577,7 +662,8 @@
     const decisions=room.decisions||{};
     const entries=Object.entries(decisions).sort(([a],[b])=>a.localeCompare(b));
     $('decisionJournal').innerHTML=entries.length?entries.map(([key,d])=>
-      '<li><b>'+escapeHtml(key.replace('week','Week '))+':</b> '+escapeHtml(d.choice.title)+'<br><span class="fine">'+escapeHtml(d.submittedBy||'Team')+' · '+escapeHtml(d.rationale||'')+'</span></li>'
+      '<li><b>'+escapeHtml(key.replace('week','Week '))+':</b> '+escapeHtml(d.choice.title)+'<br><span class="fine">'+escapeHtml(d.submittedBy||'Team')+' · '+escapeHtml(d.rationale||'')+'</span>'+
+      '<br><span class="fine">'+(d.outcome?'Path: '+escapeHtml(d.outcome.title):'Scenario path pending')+'</span></li>'
     ).join(''):'<li class="muted">No team decisions yet.</li>';
   }
 
@@ -611,6 +697,8 @@
         d?'Evidence: '+(d.evidence||'Not recorded'):'',
         d?'Uncertainties: '+(d.uncertainties||'Not recorded'):'',
         d?'Agreement comparison: '+(d.comparison||d.rationale||'Not recorded'):'',
+        d&&d.outcome?'Scenario path: '+d.outcome.title:'Scenario path: Not recorded',
+        d&&d.outcome?.impact?'Dashboard impact: safety '+fmtDelta(d.outcome.impact.safety)+', trust '+fmtDelta(d.outcome.impact.trust)+', budget flexibility '+fmtDelta(d.outcome.impact.budget):'',
         d?'What changed the assessment: '+(d.changedAssessment||'Not recorded'):'',
         d?'What to verify next: '+(d.verifyNext||'Not recorded'):'','');
     }
